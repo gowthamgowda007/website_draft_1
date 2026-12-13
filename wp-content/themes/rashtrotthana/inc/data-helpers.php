@@ -39,6 +39,159 @@ if ( ! function_exists( 'rs_format_time_12h' ) ) {
     }
 }
 
+if ( ! function_exists( 'rs_normalize_day_name' ) ) {
+    function rs_normalize_day_name( $raw_day ) {
+        $map = array(
+            'mon'       => 'Monday',
+            'monday'    => 'Monday',
+            'tue'       => 'Tuesday',
+            'tues'      => 'Tuesday',
+            'tuesday'   => 'Tuesday',
+            'wed'       => 'Wednesday',
+            'wednesday' => 'Wednesday',
+            'thu'       => 'Thursday',
+            'thur'      => 'Thursday',
+            'thurs'     => 'Thursday',
+            'thursday'  => 'Thursday',
+            'fri'       => 'Friday',
+            'friday'    => 'Friday',
+            'sat'       => 'Saturday',
+            'saturday'  => 'Saturday',
+            'sun'       => 'Sunday',
+            'sunday'    => 'Sunday',
+        );
+        $key = strtolower( trim( (string) $raw_day ) );
+        return $map[ $key ] ?? trim( (string) $raw_day );
+    }
+}
+
+if ( ! function_exists( 'rs_format_days_label' ) ) {
+    function rs_format_days_label( $day_mode = 'custom', $days = array(), $raw_label = '' ) {
+        $mode = strtolower( trim( (string) $day_mode ) );
+        if ( $mode === 'everyday' || $mode === 'mon_sun' ) {
+            return 'Monday–Sunday';
+        }
+        if ( $mode === 'mon_sat' ) {
+            return 'Monday–Saturday';
+        }
+        if ( $mode === 'mon_fri' || $mode === 'weekdays' ) {
+            return 'Monday–Friday';
+        }
+        if ( $mode === 'weekend' || $mode === 'weekends' || $mode === 'sat_sun' ) {
+            return 'Saturday–Sunday';
+        }
+
+        $order = array(
+            'Monday'    => 0,
+            'Tuesday'   => 1,
+            'Wednesday' => 2,
+            'Thursday'  => 3,
+            'Friday'    => 4,
+            'Saturday'  => 5,
+            'Sunday'    => 6,
+        );
+        $ordered_names = array_keys( $order );
+
+        $normalized = array();
+        if ( is_array( $days ) && ! empty( $days ) ) {
+            foreach ( $days as $d ) {
+                $full = rs_normalize_day_name( $d );
+                if ( isset( $order[ $full ] ) ) {
+                    $normalized[ $order[ $full ] ] = $full;
+                }
+            }
+        } elseif ( $raw_label !== '' ) {
+            // Parse legacy strings like "Mon AND Tue AND Wed" or "Mon, Wed, Fri"
+            if ( preg_match( '/\bAND\b|,/i', $raw_label ) ) {
+                $parts = preg_split( '/\s*(?:\bAND\b|,|&)\s*/i', $raw_label );
+                foreach ( $parts as $p ) {
+                    $full = rs_normalize_day_name( $p );
+                    if ( isset( $order[ $full ] ) ) {
+                        $normalized[ $order[ $full ] ] = $full;
+                    }
+                }
+            } else {
+                $trimmed = trim( $raw_label );
+                $single_full = rs_normalize_day_name( $trimmed );
+                if ( isset( $order[ $single_full ] ) ) {
+                    return $single_full;
+                }
+                $trimmed = preg_replace_callback(
+                    '/\b(Mon|Tue|Tues|Wed|Thu|Thur|Thurs|Fri|Sat|Sun)\b/i',
+                    function ( $m ) {
+                        return rs_normalize_day_name( $m[1] );
+                    },
+                    $trimmed
+                );
+                $trimmed = str_replace( array( ' - ', '-' ), '–', $trimmed );
+                return $trimmed;
+            }
+        }
+
+        if ( empty( $normalized ) ) {
+            return trim( (string) $raw_label );
+        }
+
+        ksort( $normalized );
+        $indices = array_keys( $normalized );
+        $ranges  = array();
+        $start   = $indices[0];
+        $prev    = $indices[0];
+
+        $count = count( $indices );
+        for ( $i = 1; $i < $count; $i++ ) {
+            $curr = $indices[ $i ];
+            if ( $curr === $prev + 1 ) {
+                $prev = $curr;
+            } else {
+                $ranges[] = array( $start, $prev );
+                $start    = $curr;
+                $prev     = $curr;
+            }
+        }
+        $ranges[] = array( $start, $prev );
+
+        $formatted = array();
+        foreach ( $ranges as $r ) {
+            $len = $r[1] - $r[0] + 1;
+            if ( $len >= 3 || ( $len === 2 && $r[0] === 5 && $r[1] === 6 ) ) {
+                $formatted[] = $ordered_names[ $r[0] ] . '–' . $ordered_names[ $r[1] ];
+            } elseif ( $len === 2 ) {
+                $formatted[] = $ordered_names[ $r[0] ] . ', ' . $ordered_names[ $r[1] ];
+            } else {
+                $formatted[] = $ordered_names[ $r[0] ];
+            }
+        }
+
+        return implode( ', ', $formatted );
+    }
+}
+
+if ( ! function_exists( 'rs_is_redundant_batch_name' ) ) {
+    function rs_is_redundant_batch_name( $batch_name, $program_name ) {
+        $b = trim( (string) $batch_name );
+        $p = trim( (string) $program_name );
+        if ( $b === '' ) {
+            return true;
+        }
+        $clean = function ( $str ) {
+            $s = strtolower( trim( (string) $str ) );
+            $s = preg_replace( '/\b(classes|class|yoga|program|programme)\b/i', '', $s );
+            $s = preg_replace( '/[^a-z0-9]+/', '', $s );
+            return $s;
+        };
+        $cb = $clean( $b );
+        $cp = $clean( $p );
+        if ( $cb === '' || $cb === $cp ) {
+            return true;
+        }
+        if ( $cp !== '' && strlen( $cb ) >= 4 && strpos( $cp, $cb ) !== false ) {
+            return true;
+        }
+        return false;
+    }
+}
+
 // ── Centers ──────────────────────────────────────────────────────────────────
 
 function rs_get_centers( $zone_slug = '' ) {
@@ -89,10 +242,20 @@ function rs_get_centers( $zone_slug = '' ) {
                 $p_name = ! empty( $row['program_name'] ) ? $row['program_name'] : ( ! empty( $row['name'] ) ? $row['name'] : '' );
                 if ( ! $p_name ) continue;
                 $programs[] = $p_name;
+                $raw_days_str = !empty($row['days']) ? (string) $row['days'] : 'As per schedule';
+                if ( stripos( $raw_days_str, ' AND ' ) !== false ) {
+                    $raw_days_str = preg_replace_callback(
+                        '/\b(?:Mon(?:day)?|Tue(?:sday|s)?|Wed(?:nesday)?|Thu(?:rsday|rs|r)?|Fri(?:day)?|Sat(?:urday)?|Sun(?:day)?)(?:\s+AND\s+\b(?:Mon(?:day)?|Tue(?:sday|s)?|Wed(?:nesday)?|Thu(?:rsday|rs|r)?|Fri(?:day)?|Sat(?:urday)?|Sun(?:day)?)\b)+/i',
+                        function ( $m ) {
+                            return rs_format_days_label( 'custom', array(), $m[0] );
+                        },
+                        $raw_days_str
+                    );
+                }
                 $activity_details[] = array(
                     'name' => $p_name,
                     'badge' => !empty($row['badge']) ? $row['badge'] : 'Regular Batch',
-                    'days' => !empty($row['days']) ? $row['days'] : 'As per schedule',
+                    'days' => $raw_days_str,
                     'timings' => !empty($row['timings']) ? $row['timings'] : '',
                     'dates' => !empty($row['dates']) ? $row['dates'] : 'Ongoing',
                     'desc' => !empty($row['desc']) ? $row['desc'] : 'Certified instruction.'
@@ -164,11 +327,13 @@ function rs_get_centers( $zone_slug = '' ) {
                 if ( !is_array($oh_row) ) continue;
                 $o_time = rs_format_time_12h($oh_row['open_time'] ?? '');
                 $c_time = rs_format_time_12h($oh_row['close_time'] ?? '');
-                $d_lbl  = trim((string)($oh_row['days_label'] ?? ''));
+                $d_mode = $oh_row['day_mode'] ?? 'custom';
+                $d_arr  = is_array($oh_row['days'] ?? null) ? $oh_row['days'] : array();
+                $d_lbl  = rs_format_days_label($d_mode, $d_arr, (string)($oh_row['days_label'] ?? ''));
                 if ( $d_lbl && $o_time && $c_time ) {
                     $operating_hours_list[] = array(
-                        'day_mode'   => $oh_row['day_mode'] ?? 'custom',
-                        'days'       => is_array($oh_row['days'] ?? null) ? $oh_row['days'] : array(),
+                        'day_mode'   => $d_mode,
+                        'days'       => $d_arr,
                         'days_label' => $d_lbl,
                         'open_time'  => $o_time,
                         'close_time' => $c_time,
@@ -192,35 +357,123 @@ function rs_get_centers( $zone_slug = '' ) {
                 $yp_name = trim((string)$yp_item['program_name']);
                 $yp_batches = array();
                 if ( !empty($yp_item['batches']) && is_array($yp_item['batches']) ) {
+                    $day_order_lookup = array(
+                        'Monday' => 0, 'Tuesday' => 1, 'Wednesday' => 2,
+                        'Thursday' => 3, 'Friday' => 4, 'Saturday' => 5, 'Sunday' => 6,
+                    );
                     foreach ( $yp_item['batches'] as $yb ) {
                         if ( !is_array($yb) ) continue;
                         $bs = rs_format_time_12h($yb['start_time'] ?? '');
                         $be = rs_format_time_12h($yb['end_time'] ?? '');
-                        $bd = trim((string)($yb['days_label'] ?? ''));
+                        $b_mode = $yb['day_mode'] ?? 'custom';
+                        $b_days = is_array($yb['days'] ?? null) ? $yb['days'] : array();
+                        $bd = rs_format_days_label($b_mode, $b_days, (string)($yb['days_label'] ?? ''));
                         $bn = trim((string)($yb['batch_name'] ?? ''));
-                        if ( $bn && $bd && $bs && $be ) {
-                            $time_label = $bs . ' – ' . $be;
-                            if ( ! empty( $yb['day_timings'] ) && is_array( $yb['day_timings'] ) ) {
-                                $day_time_labels = array();
-                                foreach ( $yb['day_timings'] as $day_timing ) {
-                                    if ( ! is_array( $day_timing ) ) continue;
-                                    $day = trim((string)($day_timing['day'] ?? ''));
-                                    $day_start = rs_format_time_12h($day_timing['start_time'] ?? '');
-                                    $day_end = rs_format_time_12h($day_timing['end_time'] ?? '');
-                                    if ( $day && $day_start && $day_end ) {
-                                        $day_time_labels[] = $day . ': ' . $day_start . ' – ' . $day_end;
+
+                        // Collect multiple common time slots
+                        $common_slots = array();
+                        if ( ! empty( $yb['time_slots'] ) && is_array( $yb['time_slots'] ) ) {
+                            foreach ( $yb['time_slots'] as $ts ) {
+                                if ( ! is_array( $ts ) ) continue;
+                                $ts_s = rs_format_time_12h( $ts['start_time'] ?? '' );
+                                $ts_e = rs_format_time_12h( $ts['end_time'] ?? '' );
+                                if ( $ts_s && $ts_e ) {
+                                    $slot_str = $ts_s . ' – ' . $ts_e;
+                                    if ( ! in_array( $slot_str, $common_slots, true ) ) {
+                                        $common_slots[] = $slot_str;
+                                    }
+                                    if ( ! $bs ) {
+                                        $bs = $ts_s;
+                                        $be = $ts_e;
                                     }
                                 }
-                                if ( ! empty( $day_time_labels ) ) {
-                                    $time_label = implode( '; ', $day_time_labels );
+                            }
+                        }
+                        if ( empty( $common_slots ) && $bs && $be ) {
+                            $common_slots[] = $bs . ' – ' . $be;
+                        }
+
+                        // Collect per-day time slots (supports multiple time slots per day)
+                        $day_groups_map = array();
+                        if ( ! empty( $yb['day_timings'] ) && is_array( $yb['day_timings'] ) ) {
+                            foreach ( $yb['day_timings'] as $day_timing ) {
+                                if ( ! is_array( $day_timing ) ) continue;
+                                $day_full = rs_normalize_day_name( $day_timing['day'] ?? '' );
+                                if ( ! $day_full ) continue;
+
+                                $dt_slots = array();
+                                if ( ! empty( $day_timing['slots'] ) && is_array( $day_timing['slots'] ) ) {
+                                    foreach ( $day_timing['slots'] as $dts ) {
+                                        if ( ! is_array( $dts ) ) continue;
+                                        $ds = rs_format_time_12h( $dts['start_time'] ?? '' );
+                                        $de = rs_format_time_12h( $dts['end_time'] ?? '' );
+                                        if ( $ds && $de ) {
+                                            $dt_slots[] = $ds . ' – ' . $de;
+                                            if ( ! $bs ) { $bs = $ds; $be = $de; }
+                                        }
+                                    }
+                                } else {
+                                    $ds = rs_format_time_12h( $day_timing['start_time'] ?? '' );
+                                    $de = rs_format_time_12h( $day_timing['end_time'] ?? '' );
+                                    if ( $ds && $de ) {
+                                        $dt_slots[] = $ds . ' – ' . $de;
+                                        if ( ! $bs ) { $bs = $ds; $be = $de; }
+                                    }
+                                }
+
+                                if ( ! empty( $dt_slots ) ) {
+                                    if ( ! isset( $day_groups_map[ $day_full ] ) ) {
+                                        $day_groups_map[ $day_full ] = array();
+                                    }
+                                    foreach ( $dt_slots as $s_lbl ) {
+                                        if ( ! in_array( $s_lbl, $day_groups_map[ $day_full ], true ) ) {
+                                            $day_groups_map[ $day_full ][] = $s_lbl;
+                                        }
+                                    }
                                 }
                             }
+                        }
+
+                        if ( ! empty( $day_groups_map ) ) {
+                            uksort( $day_groups_map, function ( $a, $b ) use ( $day_order_lookup ) {
+                                return ( $day_order_lookup[ $a ] ?? 99 ) <=> ( $day_order_lookup[ $b ] ?? 99 );
+                            } );
+                        }
+
+                        $day_timings_grouped = array();
+                        foreach ( $day_groups_map as $d_name => $d_slots ) {
+                            $day_timings_grouped[] = array(
+                                'day'   => $d_name,
+                                'slots' => $d_slots,
+                            );
+                        }
+
+                        if ( ! $bd && ! empty( $day_timings_grouped ) ) {
+                            $bd = rs_format_days_label( 'custom', array_keys( $day_groups_map ), '' );
+                        }
+
+                        if ( $bd && ( ! empty( $common_slots ) || ! empty( $day_timings_grouped ) ) ) {
+                            $time_label = '';
+                            if ( ! empty( $day_timings_grouped ) ) {
+                                $dt_parts = array();
+                                foreach ( $day_timings_grouped as $dg ) {
+                                    $dt_parts[] = $dg['day'] . ': ' . implode( ', ', $dg['slots'] );
+                                }
+                                $time_label = implode( '; ', $dt_parts );
+                            } else {
+                                $time_label = implode( ', ', $common_slots );
+                            }
+
                             $yp_batches[] = array(
-                                'batch_name' => $bn,
-                                'days_label' => $bd,
-                                'start_time' => $bs,
-                                'end_time'   => $be,
-                                'time_label' => $time_label,
+                                'batch_name'              => $bn,
+                                'is_redundant_batch_name' => rs_is_redundant_batch_name( $bn, $yp_name ),
+                                'days_label'              => $bd,
+                                'start_time'              => $bs,
+                                'end_time'                => $be,
+                                'common_slots'            => $common_slots,
+                                'day_timings_grouped'     => $day_timings_grouped,
+                                'timing_mode'             => ! empty( $day_timings_grouped ) ? 'per_day' : 'same_all',
+                                'time_label'              => $time_label,
                             );
                         }
                     }
@@ -252,8 +505,9 @@ function rs_get_centers( $zone_slug = '' ) {
         $has_evening = false;
         foreach ( $yoga_programs as $yp ) {
             foreach ( $yp['batches'] as $yb ) {
-                if ( stripos($yb['start_time'], 'AM') !== false ) $has_morning = true;
-                if ( stripos($yb['start_time'], 'PM') !== false || stripos($yb['end_time'], 'PM') !== false ) $has_evening = true;
+                $t_check = ($yb['start_time'] ?? '') . ' ' . ($yb['end_time'] ?? '') . ' ' . ($yb['time_label'] ?? '');
+                if ( stripos($t_check, 'AM') !== false ) $has_morning = true;
+                if ( stripos($t_check, 'PM') !== false ) $has_evening = true;
             }
         }
         if ( $has_morning && !$has_evening ) $timing_mode = 'morning';
@@ -454,7 +708,7 @@ function rs_get_faqs() {
         'post_type'      => array( 'faq', 'rs_faq' ),
         'posts_per_page' => -1,
         'post_status'    => 'publish',
-        'orderby'        => array( 'menu_order' => 'ASC', 'date' => 'DESC' ),
+        'orderby'        => array( 'menu_order' => 'ASC', 'ID' => 'DESC' ),
     ) );
     $faqs = array();
     foreach ( $posts as $p ) {
@@ -1114,9 +1368,75 @@ function rs_get_gallery_albums() {
 }
 
 /**
- * Retrieve homepage gallery images strictly from WordPress Media Library
+ * Retrieve homepage Hero Slider images configured in Admin Portal -> Gallery
+ */
+function rs_get_hero_slider_images() {
+    $saved  = get_option( 'radm_homepage_hero_slider', null );
+    $slides = array();
+
+    if ( is_array( $saved ) && ! empty( $saved ) ) {
+        foreach ( $saved as $item ) {
+            if ( ! is_array( $item ) ) {
+                continue;
+            }
+            $att_id = absint( $item['attachment_id'] ?? 0 );
+            $url    = $att_id > 0 ? (string) wp_get_attachment_url( $att_id ) : '';
+            if ( $url === '' ) {
+                $url = trim( (string) ( $item['url'] ?? '' ) );
+            }
+            if ( $url === '' ) {
+                continue;
+            }
+            $slides[] = array(
+                'id'    => $att_id,
+                'url'   => $url,
+                'title' => trim( (string) ( $item['title'] ?? '' ) ) ?: 'Rashtrotthana Yoga',
+                'alt'   => trim( (string) ( $item['alt'] ?? '' ) ) ?: ( trim( (string) ( $item['title'] ?? '' ) ) ?: 'Rashtrotthana Yoga community practitioners' ),
+            );
+        }
+    }
+
+    if ( empty( $slides ) ) {
+        $slides[] = array(
+            'id'    => 0,
+            'url'   => content_url( '/uploads/2026/10/hero-section-1.jpg' ),
+            'title' => 'Rashtrotthana Yoga Outdoor Session',
+            'alt'   => 'Rashtrotthana Yoga community practitioners meditating outdoors',
+        );
+    }
+
+    return $slides;
+}
+
+/**
+ * Retrieve homepage Key Moments images (configured in Admin Portal -> Gallery, or fallback to Event Gallery)
  */
 function rs_get_home_gallery_images( $limit = 12 ) {
+    $saved_moments = get_option( 'radm_homepage_key_moments', null );
+    if ( is_array( $saved_moments ) ) {
+        $custom = array();
+        foreach ( $saved_moments as $item ) {
+            if ( ! is_array( $item ) ) {
+                continue;
+            }
+            $att_id = absint( $item['attachment_id'] ?? 0 );
+            $url    = $att_id > 0 ? (string) wp_get_attachment_url( $att_id ) : '';
+            if ( $url === '' ) {
+                $url = trim( (string) ( $item['url'] ?? '' ) );
+            }
+            if ( $url === '' ) {
+                continue;
+            }
+            $custom[] = array(
+                'id'    => $att_id,
+                'title' => ! empty( $item['title'] ) ? $item['title'] : 'Key Moment',
+                'url'   => $url,
+                'link'  => home_url( '/gallery/' ),
+            );
+        }
+        return $custom;
+    }
+
     $gallery   = array();
     $seen_urls = array();
 

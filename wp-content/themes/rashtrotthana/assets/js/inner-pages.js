@@ -128,33 +128,31 @@
   }
 
   /* ─────────────────────────────────────────────────────────────
-     6. 3-D CARD TILT on hover
+     6. 3-D CARD TILT on hover (exclude modals, center cards & interactive panels)
   ───────────────────────────────────────────────────────────── */
   if (!reducedMotion) {
     var tiltTargets = document.querySelectorAll(
-      'article[class*="card"], article[class*="category"], .rs-activity-category'
+      'article[class*="card"]:not(.rs-center-modal-card):not(.rs-directory-card):not(.rs-yoga-program-card):not(.rs-faq-card), article[class*="category"]:not(.rs-center-modal-card), .rs-activity-category'
     );
     tiltTargets.forEach(function (card) {
       card.addEventListener('mousemove', function (e) {
         var rect = card.getBoundingClientRect();
         var xRel = (e.clientX - rect.left) / rect.width  - 0.5;
         var yRel = (e.clientY - rect.top ) / rect.height - 0.5;
-        card.style.transform = 'perspective(800px) rotateY(' + xRel * 5 + 'deg) rotateX(' + -yRel * 4 + 'deg) translateY(-7px)';
-        card.style.willChange = 'transform';
+        card.style.transform = 'perspective(800px) rotateY(' + xRel * 4 + 'deg) rotateX(' + -yRel * 3 + 'deg) translateY(-5px)';
       });
       card.addEventListener('mouseleave', function () {
         card.style.transform = '';
-        card.style.willChange = '';
       });
     });
   }
 
   /* ─────────────────────────────────────────────────────────────
-     7. MAGNETIC EFFECT on primary CTA buttons
+     7. MAGNETIC EFFECT on primary CTA buttons (hero & major CTAs only)
   ───────────────────────────────────────────────────────────── */
   if (!reducedMotion) {
     document.querySelectorAll(
-      'a[class*="primary"], button[class*="primary"], .rs-event-hero-primary, .rs-event-hero-secondary'
+      'a[class*="primary"], .rs-event-hero-primary, .rs-event-hero-secondary'
     ).forEach(function (btn) {
       btn.addEventListener('mousemove', function (e) {
         var rect = btn.getBoundingClientRect();

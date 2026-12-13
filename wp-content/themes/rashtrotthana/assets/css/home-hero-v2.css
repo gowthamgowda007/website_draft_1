@@ -468,17 +468,95 @@ body.home .rs-hero-v2 p:hover {
     overflow: hidden;
 }
 
+.rs-hero-slider-track {
+    position: relative;
+    width: 100%;
+    height: 100%;
+}
+
 .rs-hero-v2-photo {
     width: 100%;
     height: 100%;
     object-fit: cover;
     object-position: center 34%;
     display: block;
-    transition: transform 600ms ease;
+    transition: opacity 420ms ease, transform 450ms ease;
 }
 
-.rs-hero-v2-blob-frame:hover .rs-hero-v2-photo {
+.rs-hero-slider-track .rs-hero-slide {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    z-index: 1;
+    pointer-events: none;
+}
+
+.rs-hero-slider-track .rs-hero-slide.is-active {
+    opacity: 1;
+    z-index: 2;
+}
+
+.rs-hero-v2-blob-frame:hover .rs-hero-v2-photo.is-active {
     transform: scale(1.025);
+}
+
+.rs-hero-slider-controls {
+    position: absolute;
+    left: 50%;
+    bottom: 16px;
+    transform: translateX(-50%);
+    z-index: 6;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 10px;
+    border-radius: 999px;
+    background: rgba(20, 34, 24, 0.56);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(255, 255, 255, 0.25);
+}
+
+.rs-hero-slider-btn {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    border: 0;
+    background: rgba(255, 255, 255, 0.92);
+    color: #1d5631;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    padding: 0;
+    transition: transform 160ms ease, background 160ms ease;
+}
+
+.rs-hero-slider-btn:hover {
+    background: #ffffff;
+    transform: scale(1.06);
+}
+
+.rs-hero-slider-dots {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.rs-hero-slider-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    border: 0;
+    padding: 0;
+    background: rgba(255, 255, 255, 0.48);
+    cursor: pointer;
+    transition: width 200ms ease, background 200ms ease;
+}
+
+.rs-hero-slider-dot.is-active {
+    width: 20px;
+    background: #F9B72A;
 }
 
 .rs-human-sun-sheen {

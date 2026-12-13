@@ -148,25 +148,7 @@ $center_id            = ! empty( $center['id'] ) ? $center['id'] : sanitize_titl
                             <p class="rs-center-modal-section-subtitle">Structured yoga programs and batch schedules conducted at this center.</p>
                         </div>
                     </div>
-                    <div class="rs-yoga-programs-grid">
-                        <?php foreach ( $yoga_programs_grouped as $yp ) : ?>
-                            <div class="rs-yoga-program-card">
-                                <div class="rs-yoga-program-head">
-                                    <h4 class="rs-yoga-program-title"><?php echo esc_html( $yp['program_name'] ); ?></h4>
-                                    <span class="rs-center-act-badge"><?php echo esc_html( count( $yp['batches'] ) . ' ' . ( count( $yp['batches'] ) === 1 ? 'Batch' : 'Batches' ) ); ?></span>
-                                </div>
-                                <div class="rs-yoga-batch-list">
-                                    <?php foreach ( $yp['batches'] as $yb ) : ?>
-                                        <div class="rs-yoga-batch-row">
-                                            <span class="rs-yoga-batch-name"><?php echo esc_html( $yb['batch_name'] ); ?></span>
-                                            <span class="rs-yoga-batch-days"><?php echo esc_html( $yb['days_label'] ); ?></span>
-                                            <span class="rs-yoga-batch-time"><?php echo esc_html( $yb['time_label'] ?? ( $yb['start_time'] . ' – ' . $yb['end_time'] ) ); ?></span>
-                                        </div>
-                                    <?php endforeach; ?>
-                                </div>
-                            </div>
-                        <?php endforeach; ?>
-                    </div>
+                    <?php get_template_part( 'template-parts/center-programs-grid', null, array( 'yoga_programs_grouped' => $yoga_programs_grouped ) ); ?>
                 </div>
             <?php endif; ?>
 

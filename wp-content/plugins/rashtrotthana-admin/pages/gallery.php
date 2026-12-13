@@ -1,11 +1,16 @@
 <?php
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 
-radm_portal_header( 'Gallery', 'Create and manage event-wise photo galleries displayed on your website.' );
+$active_gallery_tab = sanitize_key( $_GET['tab'] ?? 'events' );
+if ( ! in_array( $active_gallery_tab, [ 'events', 'hero-slider', 'key-moments' ], true ) ) {
+    $active_gallery_tab = 'events';
+}
+
+radm_portal_header( 'Gallery', 'Manage Event Galleries, Homepage Hero Slider images, and Homepage Key Moments.' );
 ?>
 
 <!-- ── Top Breadcrumb Bar ─────────────────────────────────────────── -->
-<div class="radm-page-topbar" style="margin-bottom: 16px;">
+<div class="radm-page-topbar" style="margin-bottom: 14px;">
     <nav class="radm-breadcrumb">
         <a href="<?php echo esc_url( admin_url( 'admin.php?page=radm-dashboard' ) ); ?>">Home</a>
         <span class="sep">&gt;</span>
@@ -13,6 +18,24 @@ radm_portal_header( 'Gallery', 'Create and manage event-wise photo galleries dis
     </nav>
 </div>
 
+<!-- ── Gallery Section Switcher Tabs ───────────────────────────────── -->
+<div class="radm-gallery-collection-tabs" id="radm-gallery-collection-tabs" role="tablist" aria-label="Gallery Categories">
+    <button type="button" role="tab" class="radm-gcol-tab <?php echo $active_gallery_tab === 'events' ? 'is-active' : ''; ?>"
+            data-collection="events" aria-selected="<?php echo $active_gallery_tab === 'events' ? 'true' : 'false'; ?>">
+        Event Gallery
+    </button>
+    <button type="button" role="tab" class="radm-gcol-tab <?php echo $active_gallery_tab === 'hero-slider' ? 'is-active' : ''; ?>"
+            data-collection="hero-slider" aria-selected="<?php echo $active_gallery_tab === 'hero-slider' ? 'true' : 'false'; ?>">
+        Homepage Hero Slider <span class="radm-gcol-count" id="radm-hm-count-hero">0</span>
+    </button>
+    <button type="button" role="tab" class="radm-gcol-tab <?php echo $active_gallery_tab === 'key-moments' ? 'is-active' : ''; ?>"
+            data-collection="key-moments" aria-selected="<?php echo $active_gallery_tab === 'key-moments' ? 'true' : 'false'; ?>">
+        Homepage Key Moments <span class="radm-gcol-count" id="radm-hm-count-moments">0</span>
+    </button>
+</div>
+
+<!-- ══ PANEL 1: EVENT GALLERY ════════════════════════════════════════ -->
+<div class="radm-gcol-panel" id="radm-gallery-events-panel" <?php echo $active_gallery_tab !== 'events' ? 'style="display:none;"' : ''; ?>>
 <!-- ── Gallery Top Controls (Status Filter, Search & Create Gallery) ──── -->
 <div class="radm-gallery-top-row">
     <div class="radm-gallery-tabs" id="radm-gallery-status-tabs">
@@ -55,6 +78,57 @@ radm_portal_header( 'Gallery', 'Create and manage event-wise photo galleries dis
         <div class="radm-gallery-loading" style="grid-column: 1 / -1; text-align: center; padding: 60px 20px; color: var(--radm-text-muted);">
             <div class="radm-spinner" style="margin: 0 auto 12px;"></div>
             Loading galleries...
+        </div>
+    </div>
+</div>
+</div><!-- /#radm-gallery-events-panel -->
+
+<!-- ══ PANEL 2: HOMEPAGE HERO SLIDER ════════════════════════════════ -->
+<div class="radm-gcol-panel radm-hm-panel" id="radm-gallery-hero-panel" <?php echo $active_gallery_tab !== 'hero-slider' ? 'style="display:none;"' : ''; ?>>
+    <div class="radm-card" style="padding: 22px;">
+        <div class="radm-hm-header">
+            <div>
+                <h2 style="margin:0 0 4px; font-size:18px; color:var(--radm-text);">Homepage Hero Slider</h2>
+                <p style="margin:0; font-size:13px; color:var(--radm-text-muted);">Upload, replace, delete, and drag-and-drop to reorder the rotating images shown at the top of the homepage.</p>
+            </div>
+            <div class="radm-hm-header-actions">
+                <button type="button" class="radm-btn radm-btn-outline" id="radm-hero-pick-lib-btn">Choose from Media Library</button>
+                <button type="button" class="radm-btn radm-btn-primary" id="radm-hero-upload-btn">+ Upload Images</button>
+                <button type="button" class="radm-btn radm-btn-success" id="radm-hero-save-btn">Save Slider</button>
+            </div>
+        </div>
+        <input type="file" id="radm-hero-file-input" accept="image/*" multiple style="display:none;" />
+        <input type="file" id="radm-hero-replace-input" accept="image/*" style="display:none;" />
+        <div class="radm-hm-dropzone" id="radm-hero-dropzone">
+            <span>Drag &amp; drop multiple images here to add to the Homepage Hero Slider</span>
+        </div>
+        <div class="radm-hm-grid" id="radm-hero-grid">
+            <div style="grid-column:1/-1;text-align:center;padding:36px;color:var(--radm-text-muted);">Loading Hero Slider images...</div>
+        </div>
+    </div>
+</div>
+
+<!-- ══ PANEL 3: HOMEPAGE KEY MOMENTS ════════════════════════════════ -->
+<div class="radm-gcol-panel radm-hm-panel" id="radm-gallery-moments-panel" <?php echo $active_gallery_tab !== 'key-moments' ? 'style="display:none;"' : ''; ?>>
+    <div class="radm-card" style="padding: 22px;">
+        <div class="radm-hm-header">
+            <div>
+                <h2 style="margin:0 0 4px; font-size:18px; color:var(--radm-text);">Homepage Key Moments</h2>
+                <p style="margin:0; font-size:13px; color:var(--radm-text-muted);">Manage and reorder the photos shown in the Moments of Inspiration section near the bottom of the homepage.</p>
+            </div>
+            <div class="radm-hm-header-actions">
+                <button type="button" class="radm-btn radm-btn-outline" id="radm-moments-pick-lib-btn">Choose from Media Library</button>
+                <button type="button" class="radm-btn radm-btn-primary" id="radm-moments-upload-btn">+ Upload Images</button>
+                <button type="button" class="radm-btn radm-btn-success" id="radm-moments-save-btn">Save Key Moments</button>
+            </div>
+        </div>
+        <input type="file" id="radm-moments-file-input" accept="image/*" multiple style="display:none;" />
+        <input type="file" id="radm-moments-replace-input" accept="image/*" style="display:none;" />
+        <div class="radm-hm-dropzone" id="radm-moments-dropzone">
+            <span>Drag &amp; drop multiple images here to add to Homepage Key Moments</span>
+        </div>
+        <div class="radm-hm-grid" id="radm-moments-grid">
+            <div style="grid-column:1/-1;text-align:center;padding:36px;color:var(--radm-text-muted);">Loading Key Moments images...</div>
         </div>
     </div>
 </div>

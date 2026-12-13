@@ -1062,6 +1062,135 @@ function radm_format_event_gallery_payload( \WP_Post $post ): array {
 }
 
 /**
+ * Normalize a homepage media collection (Hero Slider / Key Moments).
+ */
+function radm_normalize_homepage_media_items( $raw_items ): array {
+    if ( ! is_array( $raw_items ) ) {
+        return [];
+    }
+    $clean = [];
+    foreach ( $raw_items as $item ) {
+        if ( ! is_array( $item ) ) {
+            continue;
+        }
+        $att_id = absint( $item['attachment_id'] ?? ( $item['id'] ?? 0 ) );
+        $url    = '';
+        $thumb  = '';
+        if ( $att_id > 0 && get_post_type( $att_id ) === 'attachment' ) {
+            $url   = (string) wp_get_attachment_url( $att_id );
+            $thumb = (string) ( wp_get_attachment_image_url( $att_id, 'medium' ) ?: $url );
+        }
+        if ( $url === '' ) {
+            $url = esc_url_raw( trim( (string) ( $item['url'] ?? '' ) ) );
+        }
+        if ( $url === '' ) {
+            continue;
+        }
+        if ( $thumb === '' ) {
+            $thumb = esc_url_raw( trim( (string) ( $item['thumb_url'] ?? $url ) ) ) ?: $url;
+        }
+        $clean[] = [
+            'attachment_id' => $att_id,
+            'url'           => $url,
+            'thumb_url'     => $thumb,
+            'title'         => sanitize_text_field( wp_unslash( (string) ( $item['title'] ?? '' ) ) ),
+            'alt'           => sanitize_text_field( wp_unslash( (string) ( $item['alt'] ?? '' ) ) ),
+        ];
+    }
+    return $clean;
+}
+
+function radm_get_default_hero_slider_items(): array {
+    $default_url = content_url( '/uploads/2026/10/hero-section-1.jpg' );
+    return [
+        [
+            'attachment_id' => 0,
+            'url'           => $default_url,
+            'thumb_url'     => $default_url,
+            'title'         => 'Rashtrotthana Yoga Outdoor Session',
+            'alt'           => 'Rashtrotthana Yoga community practitioners meditating outdoors',
+        ],
+    ];
+}
+
+function radm_get_default_key_moments_items(): array {
+    $items = [];
+    if ( function_exists( 'rs_get_home_gallery_images' ) ) {
+        foreach ( rs_get_home_gallery_images( 12 ) as $img ) {
+            if ( empty( $img['url'] ) ) {
+                continue;
+            }
+            $att_id = absint( $img['id'] ?? 0 );
+            $thumb  = $att_id > 0 ? ( wp_get_attachment_image_url( $att_id, 'medium' ) ?: $img['url'] ) : $img['url'];
+            $items[] = [
+                'attachment_id' => $att_id,
+                'url'           => $img['url'],
+                'thumb_url'     => $thumb,
+                'title'         => sanitize_text_field( (string) ( $img['title'] ?? 'Key Moment' ) ),
+                'alt'           => sanitize_text_field( (string) ( $img['title'] ?? 'Key Moment' ) ),
+            ];
+        }
+    }
+    return $items;
+}
+
+/**
+ * GET HOMEPAGE MEDIA COLLECTIONS (Hero Slider + Key Moments)
+ */
+add_action( 'wp_ajax_radm_get_homepage_media', 'radm_ajax_get_homepage_media' );
+function radm_ajax_get_homepage_media(): void {
+    radm_ajax_auth( 'gallery' );
+
+    $hero_saved    = get_option( 'radm_homepage_hero_slider', null );
+    $moments_saved = get_option( 'radm_homepage_key_moments', null );
+
+    $hero_items = ( $hero_saved === null || $hero_saved === false )
+        ? radm_get_default_hero_slider_items()
+        : radm_normalize_homepage_media_items( $hero_saved );
+
+    $moment_items = ( $moments_saved === null || $moments_saved === false )
+        ? radm_get_default_key_moments_items()
+        : radm_normalize_homepage_media_items( $moments_saved );
+
+    wp_send_json_success( [
+        'hero_slider'          => $hero_items,
+        'hero_customized'      => ( $hero_saved !== null && $hero_saved !== false ),
+        'key_moments'          => $moment_items,
+        'key_moments_customized' => ( $moments_saved !== null && $moments_saved !== false ),
+    ] );
+}
+
+/**
+ * SAVE HOMEPAGE MEDIA COLLECTION (Hero Slider or Key Moments)
+ */
+add_action( 'wp_ajax_radm_save_homepage_media', 'radm_ajax_save_homepage_media' );
+function radm_ajax_save_homepage_media(): void {
+    radm_ajax_auth( 'gallery' );
+
+    $collection = sanitize_key( $_POST['collection'] ?? '' );
+    if ( ! in_array( $collection, [ 'hero_slider', 'key_moments' ], true ) ) {
+        wp_send_json_error( [ 'message' => 'Invalid homepage media collection.' ], 400 );
+    }
+
+    $raw_json = wp_unslash( $_POST['items'] ?? '[]' );
+    $decoded  = is_array( $raw_json ) ? $raw_json : json_decode( (string) $raw_json, true );
+    if ( ! is_array( $decoded ) ) {
+        wp_send_json_error( [ 'message' => 'Invalid items payload.' ], 400 );
+    }
+
+    $clean_items = radm_normalize_homepage_media_items( $decoded );
+    $option_key  = $collection === 'hero_slider' ? 'radm_homepage_hero_slider' : 'radm_homepage_key_moments';
+    update_option( $option_key, $clean_items, false );
+
+    $label = $collection === 'hero_slider' ? 'Homepage Hero Slider' : 'Homepage Key Moments';
+    wp_send_json_success( [
+        'collection' => $collection,
+        'items'      => $clean_items,
+        'message'    => $label . ' saved successfully!',
+    ] );
+}
+
+/**
  * 1. GET EVENT GALLERIES LIST
  */
 add_action( 'wp_ajax_radm_get_event_galleries', 'radm_ajax_get_event_galleries' );
@@ -1922,6 +2051,7 @@ function radm_ajax_create_custom_role(): void {
         'read'         => true,
         'upload_files' => (
             in_array( 'gallery', $modules, true )
+            || in_array( 'announcements', $modules, true )
             || in_array( 'pages', $modules, true )
             || in_array( 'centers', $modules, true )
             || in_array( 'news', $modules, true )
@@ -2276,6 +2406,143 @@ function radm_ajax_submit_contact(): void {
 // CONTENT PAGES IN-PORTAL MANAGEMENT (Centers, Activities, Posts, Inquiries)
 // ─────────────────────────────────────────────────────────────────────────────
 
+/**
+ * Helper: Build ACF/legacy `programs` repeater entries from Yoga Programs + Offered Activities.
+ */
+function radm_build_center_programs_repeater( array $yoga_programs_clean, array $clean_acts ): array {
+    $prog_repeater   = [];
+    $seen_prog_names = [];
+
+    if ( ! empty( $yoga_programs_clean ) ) {
+        foreach ( $yoga_programs_clean as $yp ) {
+            $pname    = $yp['program_name'];
+            $batches  = $yp['batches'] ?? [];
+            $days_arr = [];
+            $time_arr = [];
+            foreach ( $batches as $b ) {
+                $days_arr[] = $b['batch_name'] . ' (' . $b['days_label'] . ')';
+                $by_day     = [];
+                foreach ( $b['day_timings'] ?? [] as $day_timing ) {
+                    $d = $day_timing['day'] ?? '';
+                    $s = $day_timing['start_time'] ?? '';
+                    $e = $day_timing['end_time'] ?? '';
+                    if ( $d && $s && $e ) {
+                        $by_day[ $d ][] = $s . ' – ' . $e;
+                    }
+                }
+                if ( ! empty( $by_day ) ) {
+                    $batch_times = [];
+                    foreach ( $by_day as $d => $slots ) {
+                        $batch_times[] = $d . ': ' . implode( ', ', $slots );
+                    }
+                    $time_str = implode( '; ', $batch_times );
+                } elseif ( ! empty( $b['time_slots'] ) && is_array( $b['time_slots'] ) ) {
+                    $slot_strs = [];
+                    foreach ( $b['time_slots'] as $ts ) {
+                        if ( ! empty( $ts['start_time'] ) && ! empty( $ts['end_time'] ) ) {
+                            $slot_strs[] = $ts['start_time'] . ' – ' . $ts['end_time'];
+                        }
+                    }
+                    $time_str = $slot_strs ? implode( ', ', $slot_strs ) : ( $b['start_time'] . ' – ' . $b['end_time'] );
+                } else {
+                    $time_str = $b['start_time'] . ' – ' . $b['end_time'];
+                }
+                $time_arr[] = $b['batch_name'] . ': ' . $time_str;
+            }
+            $prog_repeater[] = [
+                'program_name' => $pname,
+                'badge'        => count( $batches ) . ' Batch' . ( count( $batches ) !== 1 ? 'es' : '' ),
+                'days'         => implode( ', ', $days_arr ),
+                'timings'      => implode( ' | ', $time_arr ),
+                'dates'        => 'Ongoing Admissions',
+                'desc'         => 'Certified instruction in ' . $pname,
+            ];
+            $seen_prog_names[ strtolower( $pname ) ] = true;
+        }
+    }
+
+    foreach ( $clean_acts as $act_name ) {
+        if ( isset( $seen_prog_names[ strtolower( $act_name ) ] ) ) {
+            continue;
+        }
+        $prog_repeater[] = [
+            'program_name' => $act_name,
+            'badge'        => 'Regular Batch',
+            'days'         => 'Monday–Saturday',
+            'timings'      => 'Morning & Evening Batches',
+            'dates'        => 'Ongoing Admissions',
+            'desc'         => 'Certified instruction in ' . $act_name,
+        ];
+    }
+
+    return $prog_repeater;
+}
+
+// ── Save Center Batches & Operating Hours Only (Batch & Timing Management) ───
+add_action( 'wp_ajax_radm_save_center_batches', 'radm_ajax_save_center_batches' );
+function radm_ajax_save_center_batches(): void {
+    radm_ajax_auth( [ 'centers', 'pages' ] );
+
+    $post_id = absint( $_POST['post_id'] ?? 0 );
+    if ( ! $post_id || ! in_array( get_post_type( $post_id ), [ 'rs_center', 'center' ], true ) ) {
+        wp_send_json_error( [ 'message' => 'Invalid center selected.' ], 400 );
+    }
+
+    $has_op_json    = isset( $_POST['operating_hours_json'] );
+    $op_hours_clean = $has_op_json ? radm_sanitize_operating_hours( $_POST['operating_hours_json'] ) : null;
+    if ( is_wp_error( $op_hours_clean ) ) {
+        wp_send_json_error( [ 'message' => $op_hours_clean->get_error_message() ], 400 );
+    }
+
+    $has_prog_json       = isset( $_POST['yoga_programs_json'] );
+    $yoga_programs_clean = $has_prog_json ? radm_sanitize_yoga_programs( $_POST['yoga_programs_json'] ) : [];
+    if ( is_wp_error( $yoga_programs_clean ) ) {
+        wp_send_json_error( [ 'message' => $yoga_programs_clean->get_error_message() ], 400 );
+    }
+
+    if ( $has_op_json && is_array( $op_hours_clean ) ) {
+        $hours = radm_build_operating_hours_summary( $op_hours_clean );
+        update_post_meta( $post_id, 'hours', $hours );
+        update_post_meta( $post_id, '_ry_operating_hours', $op_hours_clean );
+        if ( function_exists( 'update_field' ) ) {
+            update_field( 'hours', $hours, $post_id );
+        }
+    }
+
+    if ( $has_prog_json ) {
+        update_post_meta( $post_id, '_ry_yoga_programs', $yoga_programs_clean );
+        $clean_acts = get_post_meta( $post_id, '_ry_center_activities', true );
+        if ( ! is_array( $clean_acts ) ) {
+            $clean_acts = [];
+        }
+        $old_prog_count = intval( get_post_meta( $post_id, 'programs', true ) );
+        for ( $oi = 0; $oi < $old_prog_count; $oi++ ) {
+            foreach ( [ 'program_name', 'badge', 'days', 'timings', 'dates', 'desc' ] as $sub_key ) {
+                delete_post_meta( $post_id, 'programs_' . $oi . '_' . $sub_key );
+            }
+        }
+        $prog_repeater = radm_build_center_programs_repeater( $yoga_programs_clean, $clean_acts );
+        foreach ( $prog_repeater as $idx => $p_item ) {
+            update_post_meta( $post_id, 'programs_' . $idx . '_program_name', $p_item['program_name'] );
+            update_post_meta( $post_id, 'programs_' . $idx . '_badge',        $p_item['badge'] );
+            update_post_meta( $post_id, 'programs_' . $idx . '_days',         $p_item['days'] );
+            update_post_meta( $post_id, 'programs_' . $idx . '_timings',      $p_item['timings'] );
+            update_post_meta( $post_id, 'programs_' . $idx . '_dates',        $p_item['dates'] );
+            update_post_meta( $post_id, 'programs_' . $idx . '_desc',         $p_item['desc'] );
+        }
+        update_post_meta( $post_id, 'programs', count( $prog_repeater ) );
+        if ( function_exists( 'update_field' ) ) {
+            update_field( 'programs', $prog_repeater, $post_id );
+        }
+    }
+
+    wp_send_json_success( [
+        'message'       => 'Batches & timings saved successfully!',
+        'id'            => $post_id,
+        'yoga_programs' => $yoga_programs_clean,
+    ] );
+}
+
 // ── Save Center (Content Post) ───────────────────────────────────────────────
 add_action( 'wp_ajax_radm_save_content_center', 'radm_ajax_save_content_center' );
 function radm_ajax_save_content_center(): void {
@@ -2389,46 +2656,7 @@ function radm_ajax_save_content_center(): void {
     }
 
     // Build repeater structure from Yoga Programs + Offered Activities so public pages & filters stay in sync
-    $prog_repeater = [];
-    $seen_prog_names = [];
-    if ( ! empty( $yoga_programs_clean ) ) {
-        foreach ( $yoga_programs_clean as $yp ) {
-            $pname    = $yp['program_name'];
-            $batches  = $yp['batches'] ?? [];
-            $days_arr = [];
-            $time_arr = [];
-            foreach ( $batches as $b ) {
-                $days_arr[] = $b['batch_name'] . ' (' . $b['days_label'] . ')';
-                $batch_times = [];
-                foreach ( $b['day_timings'] ?? [] as $day_timing ) {
-                    $batch_times[] = $day_timing['day'] . ': ' . $day_timing['start_time'] . ' – ' . $day_timing['end_time'];
-                }
-                $time_arr[] = $b['batch_name'] . ': ' . ( $batch_times ? implode( '; ', $batch_times ) : $b['start_time'] . ' – ' . $b['end_time'] );
-            }
-            $prog_repeater[] = [
-                'program_name' => $pname,
-                'badge'        => count( $batches ) . ' Batch' . ( count( $batches ) !== 1 ? 'es' : '' ),
-                'days'         => implode( ', ', $days_arr ),
-                'timings'      => implode( ' | ', $time_arr ),
-                'dates'        => 'Ongoing Admissions',
-                'desc'         => 'Certified instruction in ' . $pname,
-            ];
-            $seen_prog_names[ strtolower( $pname ) ] = true;
-        }
-    }
-    foreach ( $clean_acts as $act_name ) {
-        if ( isset( $seen_prog_names[ strtolower( $act_name ) ] ) ) {
-            continue;
-        }
-        $prog_repeater[] = [
-            'program_name' => $act_name,
-            'badge'        => 'Regular Batch',
-            'days'         => 'Monday to Saturday',
-            'timings'      => 'Morning & Evening Batches',
-            'dates'        => 'Ongoing Admissions',
-            'desc'         => 'Certified instruction in ' . $act_name,
-        ];
-    }
+    $prog_repeater = radm_build_center_programs_repeater( $yoga_programs_clean, $clean_acts );
 
     foreach ( $prog_repeater as $idx => $p_item ) {
         update_post_meta( $saved_id, 'programs_' . $idx . '_program_name', $p_item['program_name'] );
@@ -2807,6 +3035,7 @@ function radm_ajax_save_content_event(): void {
 add_action( 'wp_ajax_radm_save_faq', 'radm_ajax_save_faq' );
 function radm_ajax_save_faq(): void {
     radm_ajax_auth( 'pages' );
+    global $wpdb;
 
     $post_id    = absint( $_POST['post_id'] ?? 0 );
     $question   = sanitize_text_field( $_POST['post_title'] ?? '' );
@@ -2831,6 +3060,15 @@ function radm_ajax_save_faq(): void {
         $post_data['ID'] = $post_id;
         $saved_id = wp_update_post( $post_data );
     } else {
+        // Place newly created FAQs at the top of both admin and public lists by default
+        if ( $menu_order === 0 ) {
+            $wpdb->query(
+                "UPDATE {$wpdb->posts}
+                 SET menu_order = menu_order + 1
+                 WHERE post_type IN ('faq', 'rs_faq')
+                 AND post_status != 'trash'"
+            );
+        }
         $saved_id = wp_insert_post( $post_data );
     }
 
@@ -3048,5 +3286,275 @@ function radm_ajax_delete_attachment(): void {
     } else {
         wp_send_json_error( [ 'message' => 'Failed to delete attachment.' ], 500 );
     }
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// ANNOUNCEMENTS MODULE AJAX HANDLERS (Protected by 'announcements' RBAC)
+// ─────────────────────────────────────────────────────────────────────────────
+
+function radm_announcement_timezone(): DateTimeZone {
+    $tz_string = (string) get_option( 'timezone_string', '' );
+    $offset    = (float) get_option( 'gmt_offset', 0 );
+    if ( $tz_string !== '' || $offset !== 0.0 ) {
+        return wp_timezone();
+    }
+    return new DateTimeZone( 'Asia/Kolkata' );
+}
+
+function radm_compute_announcement_status( int $post_id ): string {
+    $is_active = get_post_meta( $post_id, '_ra_is_active', true );
+    if ( $is_active !== '1' || get_post_status( $post_id ) !== 'publish' ) {
+        return 'inactive';
+    }
+
+    $tz     = radm_announcement_timezone();
+    $now_ts = ( new DateTimeImmutable( 'now', $tz ) )->getTimestamp();
+
+    $start_raw = trim( (string) get_post_meta( $post_id, '_ra_start_datetime', true ) );
+    $end_raw   = trim( (string) get_post_meta( $post_id, '_ra_end_datetime', true ) );
+
+    if ( $end_raw !== '' ) {
+        $dt_end = date_create_immutable( $end_raw, $tz );
+        if ( $dt_end && $now_ts > $dt_end->getTimestamp() ) {
+            return 'expired';
+        }
+    }
+
+    if ( $start_raw !== '' ) {
+        $dt_start = date_create_immutable( $start_raw, $tz );
+        if ( $dt_start && $now_ts < $dt_start->getTimestamp() ) {
+            return 'scheduled';
+        }
+    }
+
+    return 'active';
+}
+
+function radm_format_announcement_payload( WP_Post $post ): array {
+    $pid       = $post->ID;
+    $poster_id = absint( get_post_meta( $pid, '_ra_poster_id', true ) );
+    $poster_url = $poster_id > 0 ? (string) ( wp_get_attachment_image_url( $poster_id, 'large' ) ?: wp_get_attachment_url( $poster_id ) ) : '';
+    $poster_thumb = $poster_id > 0 ? (string) ( wp_get_attachment_image_url( $poster_id, 'thumbnail' ) ?: $poster_url ) : '';
+    if ( $poster_url === '' ) {
+        $poster_url   = trim( (string) get_post_meta( $pid, '_ra_poster_url', true ) );
+        $poster_thumb = $poster_url;
+    }
+
+    $start_raw = trim( (string) get_post_meta( $pid, '_ra_start_datetime', true ) );
+    $end_raw   = trim( (string) get_post_meta( $pid, '_ra_end_datetime', true ) );
+    $tz        = radm_announcement_timezone();
+
+    $fmt_dt = function ( string $raw ) use ( $tz ): string {
+        if ( $raw === '' ) {
+            return 'Always';
+        }
+        $dt = date_create_immutable( $raw, $tz );
+        return $dt ? $dt->format( 'M j, Y · g:i A' ) : $raw;
+    };
+
+    $freq = sanitize_key( (string) get_post_meta( $pid, '_ra_frequency', true ) );
+    if ( ! in_array( $freq, [ 'session', 'daily', 'once_per_visitor', 'every_visit' ], true ) ) {
+        $freq = 'every_visit';
+    }
+
+    $event_date = trim( (string) get_post_meta( $pid, '_ra_event_date', true ) );
+
+    return [
+        'id'             => (int) $pid,
+        'title'          => html_entity_decode( $post->post_title, ENT_QUOTES, 'UTF-8' ),
+        'description'    => $post->post_content,
+        'poster_id'      => $poster_id,
+        'poster_url'     => $poster_url,
+        'poster_thumb'   => $poster_thumb,
+        'event_date'     => $event_date,
+        'event_date_fmt' => $event_date !== '' && ( $ts = strtotime( $event_date ) ) ? date_i18n( 'M j, Y', $ts ) : '',
+        'event_time'     => trim( (string) get_post_meta( $pid, '_ra_event_time', true ) ),
+        'cta_link'       => trim( (string) get_post_meta( $pid, '_ra_cta_link', true ) ),
+        'start_datetime' => $start_raw,
+        'end_datetime'   => $end_raw,
+        'start_fmt'      => $start_raw !== '' ? $fmt_dt( $start_raw ) : 'Immediate',
+        'end_fmt'        => $end_raw !== '' ? $fmt_dt( $end_raw ) : 'No End Date',
+        'priority'       => (int) get_post_meta( $pid, '_ra_priority', true ),
+        'frequency'      => $freq,
+        'is_active'      => ( get_post_meta( $pid, '_ra_is_active', true ) === '1' && $post->post_status === 'publish' ),
+        'status'         => radm_compute_announcement_status( $pid ),
+    ];
+}
+
+add_action( 'wp_ajax_radm_get_announcements', 'radm_ajax_get_announcements' );
+function radm_ajax_get_announcements(): void {
+    radm_ajax_auth( 'announcements' );
+
+    $filter_status = sanitize_key( $_POST['status'] ?? 'all' );
+    $search        = strtolower( trim( sanitize_text_field( wp_unslash( $_POST['search'] ?? '' ) ) ) );
+
+    $posts = get_posts( [
+        'post_type'      => 'rs_announcement',
+        'post_status'    => [ 'publish', 'draft' ],
+        'posts_per_page' => -1,
+        'orderby'        => 'ID',
+        'order'          => 'DESC',
+    ] );
+
+    $counts = [
+        'all'       => 0,
+        'active'    => 0,
+        'scheduled' => 0,
+        'inactive'  => 0,
+        'expired'   => 0,
+    ];
+
+    $items = [];
+    foreach ( $posts as $post ) {
+        $payload = radm_format_announcement_payload( $post );
+        $st      = $payload['status'];
+        $counts['all']++;
+        if ( isset( $counts[ $st ] ) ) {
+            $counts[ $st ]++;
+        }
+
+        if ( $filter_status !== 'all' && $st !== $filter_status ) {
+            continue;
+        }
+        if ( $search !== '' ) {
+            $haystack = strtolower( $payload['title'] . ' ' . $payload['description'] . ' ' . $payload['event_date_fmt'] );
+            if ( strpos( $haystack, $search ) === false ) {
+                continue;
+            }
+        }
+        $items[] = $payload;
+    }
+
+    usort( $items, function ( $a, $b ) {
+        if ( $a['priority'] !== $b['priority'] ) {
+            return $b['priority'] <=> $a['priority'];
+        }
+        return $b['id'] <=> $a['id'];
+    } );
+
+    wp_send_json_success( [
+        'announcements' => $items,
+        'counts'        => $counts,
+    ] );
+}
+
+add_action( 'wp_ajax_radm_save_announcement', 'radm_ajax_save_announcement' );
+function radm_ajax_save_announcement(): void {
+    radm_ajax_auth( 'announcements' );
+
+    $ann_id = absint( $_POST['announcement_id'] ?? 0 );
+    $title  = sanitize_text_field( wp_unslash( $_POST['title'] ?? '' ) );
+    if ( $title === '' ) {
+        wp_send_json_error( [ 'message' => 'Announcement Title is required.' ], 400 );
+    }
+
+    if ( $ann_id > 0 && get_post_type( $ann_id ) !== 'rs_announcement' ) {
+        wp_send_json_error( [ 'message' => 'Announcement not found.' ], 404 );
+    }
+
+    $desc       = wp_kses_post( wp_unslash( $_POST['description'] ?? '' ) );
+    $poster_id  = absint( $_POST['poster_id'] ?? 0 );
+    $poster_url = esc_url_raw( trim( wp_unslash( (string) ( $_POST['poster_url'] ?? '' ) ) ) );
+    $event_date = sanitize_text_field( wp_unslash( $_POST['event_date'] ?? '' ) );
+    $event_time = sanitize_text_field( wp_unslash( $_POST['event_time'] ?? '' ) );
+    $cta_link   = esc_url_raw( trim( wp_unslash( (string) ( $_POST['cta_link'] ?? '' ) ) ) );
+    $start_dt   = sanitize_text_field( wp_unslash( $_POST['start_datetime'] ?? '' ) );
+    $end_dt     = sanitize_text_field( wp_unslash( $_POST['end_datetime'] ?? '' ) );
+    $priority   = max( 0, min( 9999, intval( $_POST['priority'] ?? 10 ) ) );
+    $frequency  = sanitize_key( $_POST['frequency'] ?? 'every_visit' );
+    $is_active  = ! empty( $_POST['is_active'] ) ? '1' : '0';
+
+    if ( ! in_array( $frequency, [ 'session', 'daily', 'once_per_visitor', 'every_visit' ], true ) ) {
+        $frequency = 'every_visit';
+    }
+
+    if ( $start_dt !== '' && $end_dt !== '' ) {
+        $tz  = radm_announcement_timezone();
+        $dt1 = date_create_immutable( $start_dt, $tz );
+        $dt2 = date_create_immutable( $end_dt, $tz );
+        if ( $dt1 && $dt2 && $dt2->getTimestamp() < $dt1->getTimestamp() ) {
+            wp_send_json_error( [ 'message' => 'Display End Date & Time cannot be earlier than Start Date & Time.' ], 400 );
+        }
+    }
+
+    $post_data = [
+        'post_type'    => 'rs_announcement',
+        'post_title'   => $title,
+        'post_content' => $desc,
+        'post_status'  => 'publish',
+    ];
+
+    if ( $ann_id > 0 ) {
+        $post_data['ID'] = $ann_id;
+        $saved_id = wp_update_post( $post_data, true );
+    } else {
+        $post_data['post_author'] = get_current_user_id();
+        $saved_id = wp_insert_post( $post_data, true );
+    }
+
+    if ( is_wp_error( $saved_id ) || ! $saved_id ) {
+        wp_send_json_error( [ 'message' => 'Failed to save announcement.' ], 500 );
+    }
+    $saved_id = (int) $saved_id;
+
+    update_post_meta( $saved_id, '_ra_poster_id', $poster_id );
+    update_post_meta( $saved_id, '_ra_poster_url', $poster_url );
+    update_post_meta( $saved_id, '_ra_event_date', $event_date );
+    update_post_meta( $saved_id, '_ra_event_time', $event_time );
+    update_post_meta( $saved_id, '_ra_cta_link', $cta_link );
+    update_post_meta( $saved_id, '_ra_start_datetime', $start_dt );
+    update_post_meta( $saved_id, '_ra_end_datetime', $end_dt );
+    update_post_meta( $saved_id, '_ra_priority', $priority );
+    update_post_meta( $saved_id, '_ra_frequency', $frequency );
+    update_post_meta( $saved_id, '_ra_is_active', $is_active );
+
+    if ( $poster_id > 0 ) {
+        set_post_thumbnail( $saved_id, $poster_id );
+    } else {
+        delete_post_thumbnail( $saved_id );
+    }
+
+    $saved_post = get_post( $saved_id );
+    wp_send_json_success( [
+        'message'      => $ann_id > 0 ? 'Announcement updated successfully!' : 'Announcement created successfully!',
+        'announcement' => $saved_post ? radm_format_announcement_payload( $saved_post ) : null,
+    ] );
+}
+
+add_action( 'wp_ajax_radm_toggle_announcement_status', 'radm_ajax_toggle_announcement_status' );
+function radm_ajax_toggle_announcement_status(): void {
+    radm_ajax_auth( 'announcements' );
+
+    $ann_id = absint( $_POST['announcement_id'] ?? 0 );
+    if ( ! $ann_id || get_post_type( $ann_id ) !== 'rs_announcement' ) {
+        wp_send_json_error( [ 'message' => 'Announcement not found.' ], 404 );
+    }
+
+    $current = get_post_meta( $ann_id, '_ra_is_active', true );
+    $next    = ( $current === '1' ) ? '0' : '1';
+    update_post_meta( $ann_id, '_ra_is_active', $next );
+
+    $post = get_post( $ann_id );
+    wp_send_json_success( [
+        'message'      => $next === '1' ? 'Announcement activated.' : 'Announcement deactivated.',
+        'announcement' => $post ? radm_format_announcement_payload( $post ) : null,
+    ] );
+}
+
+add_action( 'wp_ajax_radm_delete_announcement', 'radm_ajax_delete_announcement' );
+function radm_ajax_delete_announcement(): void {
+    radm_ajax_auth( 'announcements' );
+
+    $ann_id = absint( $_POST['announcement_id'] ?? 0 );
+    if ( ! $ann_id || get_post_type( $ann_id ) !== 'rs_announcement' ) {
+        wp_send_json_error( [ 'message' => 'Announcement not found.' ], 404 );
+    }
+
+    $deleted = wp_trash_post( $ann_id );
+    if ( ! $deleted ) {
+        wp_send_json_error( [ 'message' => 'Failed to delete announcement.' ], 500 );
+    }
+
+    wp_send_json_success( [ 'message' => 'Announcement deleted successfully.' ] );
 }
 

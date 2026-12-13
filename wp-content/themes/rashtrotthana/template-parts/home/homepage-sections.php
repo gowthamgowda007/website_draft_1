@@ -74,10 +74,6 @@ $home_events = function_exists( 'rs_get_events' ) ? rs_get_events() : array();
                     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/></svg>
                     <input id="rs-center-search-input" type="search" placeholder="Search by area or center..." autocomplete="off">
                 </form>
-                <button type="button" class="rs-btn-nearest-center" id="rs-nearest-center-btn" aria-label="Find Nearest Center">
-                    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></svg>
-                    <span>Nearest Center</span>
-                </button>
             </div>
         </div>
 

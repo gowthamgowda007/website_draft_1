@@ -583,38 +583,12 @@ if ( ! function_exists( 'rs_get_category_icon_svg' ) ) {
     transform: translateX(-3px);
 }
 
-.rs-category-tabs-nav {
-    display: flex;
-    flex-wrap: wrap;
-    gap: .45rem;
-}
-
-.rs-cat-nav-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: .45rem;
-    padding: .5rem 1.15rem;
-    border-radius: 999px;
-    border: 1px solid rgba(64, 78, 59, .15);
-    background: #fff;
-    color: #67574c;
-    font-size: .84rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 180ms ease;
-}
-
-.rs-cat-nav-btn:hover {
+.rs-selected-category-title {
+    margin: 0;
+    font-size: clamp(1.2rem, 2vw, 1.55rem);
+    font-weight: 700;
     color: var(--color-maroon);
-    border-color: var(--color-maroon);
-    background: rgba(245, 246, 244, .7);
-}
-
-.rs-cat-nav-btn.is-active {
-    background: var(--color-maroon);
-    border-color: var(--color-maroon);
-    color: #fff;
-    box-shadow: 0 4px 14px rgba(64, 78, 59, .28);
+    letter-spacing: -0.015em;
 }
 
 /* Search, Sort & Advanced Multi-Filter Controls */
@@ -1529,154 +1503,17 @@ if ( ! function_exists( 'rs_get_category_icon_svg' ) ) {
         <!-- Sub-Activities Master Section (Revealed on Category Click) -->
         <section class="rs-subactivities-master-section" id="subactivities-master-section" aria-label="Detailed Programs Catalog">
             
-            <!-- Category Navigation & Filter Control Panel -->
+            <!-- Clean Category Header Panel (Filters Removed for Intuitive Navigation) -->
             <div class="rs-act-control-panel">
-                
-                <!-- Top Row: Back Button & Category Switcher Tabs -->
-                <div class="rs-panel-top-row">
+                <div class="rs-panel-top-row" style="justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;">
                     <button type="button" class="rs-back-to-categories-btn" id="rs-back-to-categories-btn">
                         <span>&larr; Back to Disciplines</span>
                     </button>
 
-                    <div class="rs-category-tabs-nav" role="tablist">
-                        <button type="button" class="rs-cat-nav-btn is-active" data-cat-nav="all">
-                            <span>All Disciplines (<?php echo esc_html( $total_subactivities ); ?>)</span>
-                        </button>
-                        <?php foreach ( $activity_categories as $cat ) : ?>
-                            <button type="button" class="rs-cat-nav-btn" data-cat-nav="<?php echo esc_attr( $cat['slug'] ); ?>" data-cat-title="<?php echo esc_attr( $cat['title'] ); ?>" data-cat-total="<?php echo count( $cat['items'] ); ?>">
-                                <span><?php echo esc_html( $cat['title'] ); ?> (<?php echo count( $cat['items'] ); ?>)</span>
-                            </button>
-                        <?php endforeach; ?>
-                    </div>
+                    <h2 class="rs-selected-category-title" id="rs-selected-category-title">All Disciplines</h2>
+
+                    <span class="rs-results-count" id="rs-results-count">Showing <?php echo esc_html( $total_subactivities ); ?> programs</span>
                 </div>
-
-                <!-- Search & Sort Row -->
-                <div class="rs-search-sort-row">
-                    <!-- Search Input -->
-                    <div class="rs-search-box-wrap">
-                        <svg class="rs-search-icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
-                        </svg>
-                        <input type="text" 
-                               id="rs-activity-search-input" 
-                               class="rs-search-input" 
-                               placeholder="Search activities by name, keyword, asana, martial art, teacher, center..."
-                               aria-label="Search activities">
-                        <button type="button" id="rs-search-clear-btn" class="rs-search-clear-btn" aria-label="Clear search">&times;</button>
-                    </div>
-
-                    <!-- Sort By Dropdown -->
-                    <div class="rs-filter-select-wrap">
-                        <select id="rs-filter-sort" class="rs-filter-select" aria-label="Sort activities">
-                            <option value="featured">Sort: Featured</option>
-                            <option value="name-asc">Name: A &rarr; Z</option>
-                            <option value="name-desc">Name: Z &rarr; A</option>
-                        </select>
-                        <svg class="rs-select-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <polyline points="6 9 12 15 18 9"/>
-                        </svg>
-                    </div>
-                </div>
-
-                <!-- 5-Column Filter Dropdowns Grid -->
-                <div class="rs-filters-dropdowns-grid">
-                    
-                    <!-- Filter 1: Center / Location Filter -->
-                    <div class="rs-filter-select-wrap">
-                        <select id="rs-filter-center" class="rs-filter-select" aria-label="Filter by Center">
-                            <option value="">All Centers</option>
-                            <?php foreach ( $all_centers as $center ) : ?>
-                                <option value="<?php echo esc_attr( strtolower( $center['name'] ) ); ?>">
-                                    <?php echo esc_html( $center['name'] ); ?>
-                                </option>
-                            <?php endforeach; ?>
-                        </select>
-                        <svg class="rs-select-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <polyline points="6 9 12 15 18 9"/>
-                        </svg>
-                    </div>
-
-                    <!-- Filter 2: Batch Timing Filter -->
-                    <div class="rs-filter-select-wrap">
-                        <select id="rs-filter-timing" class="rs-filter-select" aria-label="Filter by Batch Timing">
-                            <option value="">All Batch Hours</option>
-                            <option value="morning">Morning (5:30 AM – 11 AM)</option>
-                            <option value="evening">Evening (4:30 PM – 8:30 PM)</option>
-                            <option value="weekend">Weekend Batches (Sat/Sun)</option>
-                        </select>
-                        <svg class="rs-select-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <polyline points="6 9 12 15 18 9"/>
-                        </svg>
-                    </div>
-
-                    <!-- Filter 3: Schedule / Days Frequency Filter -->
-                    <div class="rs-filter-select-wrap">
-                        <select id="rs-filter-schedule" class="rs-filter-select" aria-label="Filter by Schedule Frequency">
-                            <option value="">All Schedules</option>
-                            <option value="daily">Daily / 5-6 Days a Week</option>
-                            <option value="alternate">Alternate Days (2-3 Days/Wk)</option>
-                            <option value="weekend">Weekend Only (Sat &amp; Sun)</option>
-                            <option value="appointment">By Consultation / Appointment</option>
-                        </select>
-                        <svg class="rs-select-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <polyline points="6 9 12 15 18 9"/>
-                        </svg>
-                    </div>
-
-                    <!-- Filter 4: Target Audience / Age Group Filter -->
-                    <div class="rs-filter-select-wrap">
-                        <select id="rs-filter-audience" class="rs-filter-select" aria-label="Filter by Target Audience">
-                            <option value="">All Age Groups</option>
-                            <option value="kids">Kids &amp; Youth (Ages 5–15)</option>
-                            <option value="adults">Adults &amp; Seniors (Age 15+)</option>
-                            <option value="women">Women Dedicated Batches</option>
-                            <option value="therapy">Special Health &amp; Therapy</option>
-                        </select>
-                        <svg class="rs-select-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <polyline points="6 9 12 15 18 9"/>
-                        </svg>
-                    </div>
-
-                    <!-- Filter 5: Level & Focus Filter -->
-                    <div class="rs-filter-select-wrap">
-                        <select id="rs-filter-focus" class="rs-filter-select" aria-label="Filter by Focus or Level">
-                            <option value="">All Focus Areas</option>
-                            <option value="foundational">Beginner &amp; Foundational</option>
-                            <option value="fitness">Daily Fitness &amp; Stamina</option>
-                            <option value="therapeutic">Therapeutic &amp; Wellness</option>
-                            <option value="classical">Classical Arts &amp; Belts</option>
-                            <option value="cultural">Heritage &amp; Mentorship</option>
-                        </select>
-                        <svg class="rs-select-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                            <polyline points="6 9 12 15 18 9"/>
-                        </svg>
-                    </div>
-
-                </div>
-
-                <!-- Quick Filter Chips Row (1-Click Shortcuts) -->
-                <div class="rs-quick-chips-row" aria-label="Quick Filter Shortcuts">
-                    <span class="rs-quick-chip-label">Quick Filters:</span>
-                    <button type="button" class="rs-quick-chip-btn is-active" data-quick-filter="all">All</button>
-                    <button type="button" class="rs-quick-chip-btn" data-quick-filter="kids">Kids &amp; Teens</button>
-                    <button type="button" class="rs-quick-chip-btn" data-quick-filter="beginners">Beginners</button>
-                    <button type="button" class="rs-quick-chip-btn" data-quick-filter="therapy">Therapy &amp; Care</button>
-                    <button type="button" class="rs-quick-chip-btn" data-quick-filter="morning">Morning Batches</button>
-                    <button type="button" class="rs-quick-chip-btn" data-quick-filter="evening">Evening Batches</button>
-                    <button type="button" class="rs-quick-chip-btn" data-quick-filter="weekend">Weekend Batches</button>
-                    <button type="button" class="rs-quick-chip-btn" data-quick-filter="women">Women Dedicated</button>
-                    <button type="button" class="rs-quick-chip-btn" data-quick-filter="classical">Classical &amp; Belts</button>
-                </div>
-
-                <!-- Status Row with Active Filter Tags -->
-                <div class="rs-filter-status-bar">
-                    <div class="rs-active-tags-list" id="rs-active-tags-list"></div>
-                    <div style="display: flex; align-items: center; gap: 1rem; margin-left: auto;">
-                        <span class="rs-results-count" id="rs-results-count">Showing <?php echo esc_html( $total_subactivities ); ?> activities</span>
-                        <button type="button" class="rs-reset-all-filters-btn" id="rs-reset-all-filters-btn">Reset All Filters</button>
-                    </div>
-                </div>
-
             </div>
 
             <!-- Sub-Activities Cards Grid -->
@@ -1790,16 +1627,16 @@ if ( ! function_exists( 'rs_get_category_icon_svg' ) ) {
                     <?php endforeach; ?>
                 <?php endforeach; ?>
 
-                <!-- Empty State Message when 0 results match -->
+                <!-- Empty State Message when a category currently has 0 programs -->
                 <div class="rs-no-results-box" id="rs-no-results-box">
                     <div class="rs-no-results-icon" aria-hidden="true">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width: 44px; height: 44px; color: var(--color-maroon); display: inline-block;">
-                            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+                            <circle cx="12" cy="12" r="9"/><path d="M12 8v4l3 2"/>
                         </svg>
                     </div>
-                    <h3>No Activities Match Your Filters</h3>
-                    <p>Try searching for a different keyword, clearing your filters, or switching categories.</p>
-                    <button type="button" class="rs-register-btn" id="rs-empty-reset-btn">Reset All Filters</button>
+                    <h3>Programs Opening Soon</h3>
+                    <p>Schedules for this category will be announced shortly. Explore our other disciplines or view all available programs.</p>
+                    <button type="button" class="rs-register-btn" id="rs-empty-reset-btn">View All Disciplines</button>
                 </div>
             </div>
 
@@ -1945,353 +1782,21 @@ document.addEventListener('DOMContentLoaded', function () {
     var pillarCards = document.querySelectorAll('.rs-pillar-card');
     var masterSection = document.getElementById('subactivities-master-section');
     var backToCategoriesBtn = document.getElementById('rs-back-to-categories-btn');
-    var catNavButtons = document.querySelectorAll('.rs-cat-nav-btn');
-    var searchInput = document.getElementById('rs-activity-search-input');
-    var searchClearBtn = document.getElementById('rs-search-clear-btn');
-    var filterSort = document.getElementById('rs-filter-sort');
-    var filterCenter = document.getElementById('rs-filter-center');
-    var filterTiming = document.getElementById('rs-filter-timing');
-    var filterSchedule = document.getElementById('rs-filter-schedule');
-    var filterAudience = document.getElementById('rs-filter-audience');
-    var filterFocus = document.getElementById('rs-filter-focus');
-    var quickFilterBtns = document.querySelectorAll('.rs-quick-chip-btn');
-    var activeTagsList = document.getElementById('rs-active-tags-list');
-    var resetFiltersBtn = document.getElementById('rs-reset-all-filters-btn');
+    var selectedCatTitleEl = document.getElementById('rs-selected-category-title');
     var emptyResetBtn = document.getElementById('rs-empty-reset-btn');
     var resultsCountEl = document.getElementById('rs-results-count');
     var noResultsBox = document.getElementById('rs-no-results-box');
-    var catalogGrid = document.getElementById('rs-catalog-grid');
     var subactCards = Array.from(document.querySelectorAll('.rs-subactivity-card'));
 
     var currentCategory = 'all';
-    var activeQuickFilter = 'all';
 
-    // ── 1. Reveal Sub-Activities on Pillar Card Click ──
-    function openCategoryCatalog(categorySlug) {
-        currentCategory = categorySlug || 'all';
-
-        // Update active state on pillar cards
-        pillarCards.forEach(function (card) {
-            if (card.getAttribute('data-category-slug') === currentCategory) {
-                card.classList.add('is-active-pillar');
-            } else {
-                card.classList.remove('is-active-pillar');
-            }
-        });
-
-        // Update active state on top category switcher tabs
-        catNavButtons.forEach(function (btn) {
-            if (btn.getAttribute('data-cat-nav') === currentCategory) {
-                btn.classList.add('is-active');
-            } else {
-                btn.classList.remove('is-active');
-            }
-        });
-
-        // Reveal master section if hidden
-        masterSection.classList.add('is-revealed');
-
-        // Apply filters
-        applyAllFilters();
-
-        // Smooth scroll to control panel
-        masterSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
-
-    // Attach click to all pillar cards
-    pillarCards.forEach(function (card) {
-        card.addEventListener('click', function () {
-            var slug = this.getAttribute('data-category-slug');
-            if (history.replaceState) history.replaceState(null, null, '#' + slug);
-            openCategoryCatalog(slug);
-        });
-
-        card.addEventListener('keydown', function (e) {
-            if (e.key === 'Enter' || e.key === ' ') {
-                e.preventDefault();
-                var slug = this.getAttribute('data-category-slug');
-                if (history.replaceState) history.replaceState(null, null, '#' + slug);
-                openCategoryCatalog(slug);
-            }
-        });
-    });
-
-    // Back to Categories Button (Collapses sub-activities view)
-    if (backToCategoriesBtn) {
-        backToCategoriesBtn.addEventListener('click', function () {
-            if (history.replaceState) history.replaceState(null, null, window.location.pathname);
-            masterSection.classList.remove('is-revealed');
-            pillarCards.forEach(function (card) { card.classList.remove('is-active-pillar'); });
-            var pillarsSection = document.getElementById('pillars-section');
-            if (pillarsSection) {
-                pillarsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
-            }
-        });
-    }
-
-    // Category Tabs Switcher within sub-activities
-    catNavButtons.forEach(function (btn) {
-        btn.addEventListener('click', function () {
-            var slug = this.getAttribute('data-cat-nav');
-            if (slug && slug !== 'all' && history.replaceState) {
-                history.replaceState(null, null, '#' + slug);
-            } else if (history.replaceState) {
-                history.replaceState(null, null, window.location.pathname);
-            }
-            openCategoryCatalog(slug);
-        });
-    });
-
-    // ── 2. Card Sorting Logic ──
-    function sortCards(sortVal) {
-        if (!catalogGrid || !noResultsBox) return;
-
-        var sorted = subactCards.slice();
-
-        if (sortVal === 'name-asc') {
-            sorted.sort(function (a, b) {
-                var titleA = a.getAttribute('data-title') || '';
-                var titleB = b.getAttribute('data-title') || '';
-                return titleA.localeCompare(titleB);
-            });
-        } else if (sortVal === 'name-desc') {
-            sorted.sort(function (a, b) {
-                var titleA = a.getAttribute('data-title') || '';
-                var titleB = b.getAttribute('data-title') || '';
-                return titleB.localeCompare(titleA);
-            });
-        } else {
-            // Featured / default order
-            sorted.sort(function (a, b) {
-                var idxA = parseInt(a.getAttribute('data-original-index') || 0, 10);
-                var idxB = parseInt(b.getAttribute('data-original-index') || 0, 10);
-                return idxA - idxB;
-            });
-        }
-
-        sorted.forEach(function (card) {
-            catalogGrid.insertBefore(card, noResultsBox);
-        });
-    }
-
-    // ── 3. Render Active Filter Badges ──
-    function renderActiveTags(query, centerVal, timingVal, scheduleVal, audienceVal, focusVal) {
-        if (!activeTagsList) return;
-        activeTagsList.innerHTML = '';
-
-        var tags = [];
-
-        if (query) {
-            tags.push({
-                label: 'Search: "' + query + '"',
-                clear: function () {
-                    if (searchInput) searchInput.value = '';
-                    applyAllFilters();
-                }
-            });
-        }
-
-        if (centerVal && filterCenter) {
-            var centerText = filterCenter.options[filterCenter.selectedIndex].text.trim();
-            tags.push({
-                label: 'Center: ' + centerText,
-                clear: function () {
-                    filterCenter.value = '';
-                    applyAllFilters();
-                }
-            });
-        }
-
-        if (timingVal && filterTiming) {
-            var timingText = filterTiming.options[filterTiming.selectedIndex].text.trim();
-            tags.push({
-                label: 'Timing: ' + timingText,
-                clear: function () {
-                    filterTiming.value = '';
-                    applyAllFilters();
-                }
-            });
-        }
-
-        if (scheduleVal && filterSchedule) {
-            var schedText = filterSchedule.options[filterSchedule.selectedIndex].text.trim();
-            tags.push({
-                label: 'Schedule: ' + schedText,
-                clear: function () {
-                    filterSchedule.value = '';
-                    applyAllFilters();
-                }
-            });
-        }
-
-        if (audienceVal && filterAudience) {
-            var audText = filterAudience.options[filterAudience.selectedIndex].text.trim();
-            tags.push({
-                label: 'Audience: ' + audText,
-                clear: function () {
-                    filterAudience.value = '';
-                    applyAllFilters();
-                }
-            });
-        }
-
-        if (focusVal && filterFocus) {
-            var focusText = filterFocus.options[filterFocus.selectedIndex].text.trim();
-            tags.push({
-                label: 'Focus: ' + focusText,
-                clear: function () {
-                    filterFocus.value = '';
-                    applyAllFilters();
-                }
-            });
-        }
-
-        if (activeQuickFilter !== 'all') {
-            tags.push({
-                label: 'Quick: ' + activeQuickFilter,
-                clear: function () {
-                    activeQuickFilter = 'all';
-                    updateQuickChipActive('all');
-                    applyAllFilters();
-                }
-            });
-        }
-
-        tags.forEach(function (tag) {
-            var chip = document.createElement('span');
-            chip.className = 'rs-active-tag-chip';
-            chip.innerHTML = tag.label + ' <span class="rs-active-tag-close" aria-label="Remove filter">&times;</span>';
-            chip.querySelector('.rs-active-tag-close').addEventListener('click', tag.clear);
-            activeTagsList.appendChild(chip);
-        });
-    }
-
-    function updateQuickChipActive(activeKey) {
-        quickFilterBtns.forEach(function (btn) {
-            if (btn.getAttribute('data-quick-filter') === activeKey) {
-                btn.classList.add('is-active');
-            } else {
-                btn.classList.remove('is-active');
-            }
-        });
-    }
-
-    // ── 4. Main Multi-Filter & Search Engine ──
-    function applyAllFilters() {
-        var query = searchInput ? searchInput.value.toLowerCase().trim() : '';
-        var centerVal = filterCenter ? filterCenter.value.toLowerCase().trim() : '';
-        var timingVal = filterTiming ? filterTiming.value.toLowerCase().trim() : '';
-        var scheduleVal = filterSchedule ? filterSchedule.value.toLowerCase().trim() : '';
-        var audienceVal = filterAudience ? filterAudience.value.toLowerCase().trim() : '';
-        var focusVal = filterFocus ? filterFocus.value.toLowerCase().trim() : '';
-        var sortVal = filterSort ? filterSort.value : 'featured';
-
-        // Show/hide search clear button
-        if (searchClearBtn) {
-            if (query.length > 0) {
-                searchClearBtn.classList.add('is-visible');
-            } else {
-                searchClearBtn.classList.remove('is-visible');
-            }
-        }
-
+    function renderCategoryPrograms() {
         var visibleCount = 0;
 
         subactCards.forEach(function (card) {
-            var cardCat   = card.getAttribute('data-category') || '';
-            var title     = card.getAttribute('data-title') || '';
-            var desc      = card.getAttribute('data-desc') || '';
-            var centers   = card.getAttribute('data-centers') || '';
-            var badge     = card.getAttribute('data-badge') || '';
-            var batches   = card.getAttribute('data-batches') || '';
-            var freq      = card.getAttribute('data-frequency') || '';
-            var elig      = card.getAttribute('data-eligibility') || '';
-
-            var fullText  = (title + ' ' + desc + ' ' + centers + ' ' + badge + ' ' + batches + ' ' + freq + ' ' + elig).toLowerCase();
-
-            // Category match
+            var cardCat = card.getAttribute('data-category') || '';
             var catMatch = (currentCategory === 'all' || cardCat === currentCategory);
-
-            // Search query match
-            var searchMatch = !query || fullText.indexOf(query) !== -1;
-
-            // Center match (strict matching against official directory centers list)
-            var centerMatch = true;
-            if (centerVal) {
-                var normCenterVal = centerVal.replace(/\s+/g, '').toLowerCase();
-                var normCenters = centers.replace(/\s+/g, '').toLowerCase();
-                centerMatch = (normCenters.indexOf(normCenterVal) !== -1);
-            }
-
-            // Timing match
-            var timingMatch = true;
-            if (timingVal === 'morning') {
-                timingMatch = (batches.indexOf('morning') !== -1 || batches.indexOf('am') !== -1);
-            } else if (timingVal === 'evening') {
-                timingMatch = (batches.indexOf('evening') !== -1 || batches.indexOf('pm') !== -1);
-            } else if (timingVal === 'weekend') {
-                timingMatch = (batches.indexOf('weekend') !== -1 || batches.indexOf('saturday') !== -1 || batches.indexOf('sunday') !== -1 || freq.indexOf('weekend') !== -1);
-            }
-
-            // Schedule Frequency match
-            var scheduleMatch = true;
-            if (scheduleVal === 'daily') {
-                scheduleMatch = (freq.indexOf('5 days') !== -1 || freq.indexOf('6 days') !== -1 || freq.indexOf('daily') !== -1 || freq.indexOf('monday - saturday') !== -1 || freq.indexOf('monday to friday') !== -1 || freq.indexOf('mon - sat') !== -1);
-            } else if (scheduleVal === 'alternate') {
-                scheduleMatch = (freq.indexOf('3 days') !== -1 || freq.indexOf('2 days') !== -1 || freq.indexOf('alternative') !== -1 || freq.indexOf('4 days') !== -1);
-            } else if (scheduleVal === 'weekend') {
-                scheduleMatch = (freq.indexOf('weekend') !== -1 || freq.indexOf('sunday') !== -1 || freq.indexOf('saturday') !== -1 || batches.indexOf('weekend') !== -1);
-            } else if (scheduleVal === 'appointment') {
-                scheduleMatch = (freq.indexOf('appointment') !== -1 || freq.indexOf('consultation') !== -1);
-            }
-
-            // Target Audience / Age Group match
-            var audienceMatch = true;
-            if (audienceVal === 'kids') {
-                audienceMatch = (elig.indexOf('children') !== -1 || elig.indexOf('kids') !== -1 || elig.indexOf('aged 6 to') !== -1 || elig.indexOf('aged 5') !== -1 || elig.indexOf('ages 5') !== -1 || elig.indexOf('ages 6') !== -1 || elig.indexOf('ages 7') !== -1 || elig.indexOf('ages 8') !== -1 || elig.indexOf('bala') !== -1 || elig.indexOf('youth') !== -1 || elig.indexOf('teens') !== -1 || title.indexOf('children') !== -1 || title.indexOf('kids') !== -1);
-            } else if (audienceVal === 'adults') {
-                audienceMatch = (elig.indexOf('adults') !== -1 || elig.indexOf('men') !== -1 || elig.indexOf('seniors') !== -1 || elig.indexOf('16+') !== -1 || elig.indexOf('15+') !== -1 || elig.indexOf('all') !== -1 || elig.indexOf('professionals') !== -1);
-            } else if (audienceVal === 'women') {
-                audienceMatch = (elig.indexOf('women') !== -1 || elig.indexOf('ladies') !== -1 || badge.indexOf('women') !== -1 || title.indexOf('prenatal') !== -1);
-            } else if (audienceVal === 'therapy') {
-                audienceMatch = (elig.indexOf('chronic') !== -1 || elig.indexOf('ailments') !== -1 || elig.indexOf('disorders') !== -1 || badge.indexOf('therapeutic') !== -1 || badge.indexOf('care') !== -1 || badge.indexOf('clinical') !== -1 || badge.indexOf('restorative') !== -1);
-            }
-
-            // Discipline Focus / Level match
-            var focusMatch = true;
-            if (focusVal === 'foundational') {
-                focusMatch = (badge.indexOf('foundational') !== -1 || title.indexOf('beginner') !== -1 || badge.indexOf('all levels') !== -1 || title.indexOf('sarala') !== -1);
-            } else if (focusVal === 'fitness') {
-                focusMatch = (badge.indexOf('daily') !== -1 || badge.indexOf('fitness') !== -1 || badge.indexOf('stamina') !== -1 || title.indexOf('gym') !== -1 || title.indexOf('swimming') !== -1);
-            } else if (focusVal === 'therapeutic') {
-                focusMatch = (badge.indexOf('therap') !== -1 || badge.indexOf('care') !== -1 || badge.indexOf('holistic') !== -1 || badge.indexOf('restorative') !== -1 || badge.indexOf('clinical') !== -1 || title.indexOf('therapy') !== -1 || title.indexOf('chikitsa') !== -1 || title.indexOf('massage') !== -1 || title.indexOf('acupressure') !== -1 || title.indexOf('naturopathy') !== -1 || title.indexOf('counselling') !== -1);
-            } else if (focusVal === 'classical') {
-                focusMatch = (badge.indexOf('classical') !== -1 || badge.indexOf('belt') !== -1 || badge.indexOf('traditional') !== -1 || title.indexOf('karate') !== -1 || title.indexOf('kalaripayattu') !== -1 || title.indexOf('taekwondo') !== -1 || title.indexOf('bharatanatyam') !== -1 || title.indexOf('kathak') !== -1 || title.indexOf('carnatic') !== -1 || title.indexOf('hindusthani') !== -1);
-            } else if (focusVal === 'cultural') {
-                focusMatch = (badge.indexOf('wisdom') !== -1 || badge.indexOf('mentorship') !== -1 || badge.indexOf('artistry') !== -1 || badge.indexOf('language') !== -1 || title.indexOf('samskara') !== -1 || title.indexOf('bhagavadgita') !== -1 || title.indexOf('kannada') !== -1 || title.indexOf('calligraphy') !== -1);
-            }
-
-            // Quick Filter shortcut match
-            var quickMatch = true;
-            if (activeQuickFilter === 'kids') {
-                quickMatch = (elig.indexOf('children') !== -1 || elig.indexOf('kids') !== -1 || elig.indexOf('aged 6 to') !== -1 || elig.indexOf('ages 5') !== -1 || title.indexOf('children') !== -1 || title.indexOf('kids') !== -1);
-            } else if (activeQuickFilter === 'beginners') {
-                quickMatch = (badge.indexOf('foundational') !== -1 || title.indexOf('beginner') !== -1 || badge.indexOf('all levels') !== -1);
-            } else if (activeQuickFilter === 'therapy') {
-                quickMatch = (badge.indexOf('therap') !== -1 || badge.indexOf('care') !== -1 || title.indexOf('therapy') !== -1 || title.indexOf('chikitsa') !== -1);
-            } else if (activeQuickFilter === 'morning') {
-                quickMatch = (batches.indexOf('morning') !== -1 || batches.indexOf('am') !== -1);
-            } else if (activeQuickFilter === 'evening') {
-                quickMatch = (batches.indexOf('evening') !== -1 || batches.indexOf('pm') !== -1);
-            } else if (activeQuickFilter === 'weekend') {
-                quickMatch = (batches.indexOf('weekend') !== -1 || batches.indexOf('saturday') !== -1 || batches.indexOf('sunday') !== -1 || freq.indexOf('weekend') !== -1);
-            } else if (activeQuickFilter === 'women') {
-                quickMatch = (elig.indexOf('women') !== -1 || elig.indexOf('ladies') !== -1 || badge.indexOf('women') !== -1 || title.indexOf('prenatal') !== -1);
-            } else if (activeQuickFilter === 'classical') {
-                quickMatch = (badge.indexOf('classical') !== -1 || badge.indexOf('belt') !== -1 || title.indexOf('karate') !== -1 || title.indexOf('bharatanatyam') !== -1);
-            }
-
-            if (catMatch && searchMatch && centerMatch && timingMatch && scheduleMatch && audienceMatch && focusMatch && quickMatch) {
+            if (catMatch) {
                 card.style.display = 'flex';
                 visibleCount++;
             } else {
@@ -2299,15 +1804,10 @@ document.addEventListener('DOMContentLoaded', function () {
             }
         });
 
-        // Apply sorting
-        sortCards(sortVal);
-
-        // Update count text
         if (resultsCountEl) {
-            resultsCountEl.textContent = 'Showing ' + visibleCount + ' matching activities';
+            resultsCountEl.textContent = 'Showing ' + visibleCount + (visibleCount === 1 ? ' program' : ' programs');
         }
 
-        // Show/hide no results banner
         if (noResultsBox) {
             if (visibleCount === 0) {
                 noResultsBox.classList.add('is-visible');
@@ -2317,67 +1817,84 @@ document.addEventListener('DOMContentLoaded', function () {
                     if (noResH3) noResH3.textContent = 'Yoga Programs Opening Soon';
                     if (noResP) noResP.textContent = 'Admissions and schedules for Yoga programs will be announced shortly. Feel free to explore our other disciplines or contact our centers directly.';
                 } else {
-                    if (noResH3) noResH3.textContent = 'No Activities Match Your Filters';
-                    if (noResP) noResP.textContent = 'Try searching for a different keyword, clearing your filters, or switching categories.';
+                    if (noResH3) noResH3.textContent = 'Programs Opening Soon';
+                    if (noResP) noResP.textContent = 'Schedules for this category will be announced shortly. Explore our other disciplines or view all available programs.';
                 }
             } else {
                 noResultsBox.classList.remove('is-visible');
             }
         }
-
-        // Render active filter badges
-        renderActiveTags(query, centerVal, timingVal, scheduleVal, audienceVal, focusVal);
     }
 
-    // Attach listeners to Search & Filters
-    if (searchInput) searchInput.addEventListener('input', applyAllFilters);
-    if (filterCenter) filterCenter.addEventListener('change', applyAllFilters);
-    if (filterTiming) filterTiming.addEventListener('change', applyAllFilters);
-    if (filterSchedule) filterSchedule.addEventListener('change', applyAllFilters);
-    if (filterAudience) filterAudience.addEventListener('change', applyAllFilters);
-    if (filterFocus) filterFocus.addEventListener('change', applyAllFilters);
-    if (filterSort) filterSort.addEventListener('change', applyAllFilters);
+    // ── 1. Reveal Sub-Activities on Category Card Click ──
+    function openCategoryCatalog(categorySlug, shouldScroll) {
+        currentCategory = categorySlug || 'all';
+        if (typeof shouldScroll === 'undefined') shouldScroll = true;
 
-    if (searchClearBtn) {
-        searchClearBtn.addEventListener('click', function () {
-            searchInput.value = '';
-            applyAllFilters();
-            searchInput.focus();
-        });
-    }
-
-    // Quick Filter Buttons handler
-    quickFilterBtns.forEach(function (btn) {
-        btn.addEventListener('click', function () {
-            var filterKey = this.getAttribute('data-quick-filter') || 'all';
-            if (activeQuickFilter === filterKey && filterKey !== 'all') {
-                activeQuickFilter = 'all';
-                updateQuickChipActive('all');
-            } else {
-                activeQuickFilter = filterKey;
-                updateQuickChipActive(filterKey);
+        var activeTitle = 'All Disciplines';
+        pillarCards.forEach(function (card) {
+            var isMatch = card.getAttribute('data-category-slug') === currentCategory;
+            card.classList.toggle('is-active-pillar', isMatch);
+            if (isMatch) {
+                var h3 = card.querySelector('h3');
+                if (h3 && h3.textContent) {
+                    activeTitle = h3.textContent.trim();
+                }
             }
-            applyAllFilters();
+        });
+
+        if (selectedCatTitleEl) {
+            selectedCatTitleEl.textContent = activeTitle;
+        }
+
+        if (masterSection) {
+            masterSection.classList.add('is-revealed');
+        }
+
+        renderCategoryPrograms();
+
+        if (shouldScroll && masterSection) {
+            masterSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+    }
+
+    pillarCards.forEach(function (card) {
+        card.addEventListener('click', function () {
+            var slug = this.getAttribute('data-category-slug');
+            if (history.replaceState) history.replaceState(null, null, '#' + slug);
+            openCategoryCatalog(slug, true);
+        });
+
+        card.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                var slug = this.getAttribute('data-category-slug');
+                if (history.replaceState) history.replaceState(null, null, '#' + slug);
+                openCategoryCatalog(slug, true);
+            }
         });
     });
 
-    function resetAllFilters() {
-        if (searchInput) searchInput.value = '';
-        if (filterCenter) filterCenter.value = '';
-        if (filterTiming) filterTiming.value = '';
-        if (filterSchedule) filterSchedule.value = '';
-        if (filterAudience) filterAudience.value = '';
-        if (filterFocus) filterFocus.value = '';
-        if (filterSort) filterSort.value = 'featured';
-        activeQuickFilter = 'all';
-        updateQuickChipActive('all');
-        applyAllFilters();
+    if (backToCategoriesBtn) {
+        backToCategoriesBtn.addEventListener('click', function () {
+            if (history.replaceState) history.replaceState(null, null, window.location.pathname);
+            if (masterSection) masterSection.classList.remove('is-revealed');
+            pillarCards.forEach(function (card) { card.classList.remove('is-active-pillar'); });
+            var pillarsSection = document.getElementById('pillars-section');
+            if (pillarsSection) {
+                pillarsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        });
     }
 
-    if (resetFiltersBtn) resetFiltersBtn.addEventListener('click', resetAllFilters);
-    if (emptyResetBtn) emptyResetBtn.addEventListener('click', resetAllFilters);
+    if (emptyResetBtn) {
+        emptyResetBtn.addEventListener('click', function () {
+            if (history.replaceState) history.replaceState(null, null, window.location.pathname);
+            openCategoryCatalog('all', false);
+        });
+    }
 
-    // ── 3. Deep Linking via URL Hash & Query Param (e.g. #yoga, #sports-fitness-martial-arts, etc.) ──
+    // ── 2. Deep Linking via URL Hash & Query Param ──
     function handleCategoryDeepLink() {
         var rawHash = window.location.hash ? window.location.hash.replace('#', '').toLowerCase().trim() : '';
         var urlParams = new URLSearchParams(window.location.search);
@@ -2421,24 +1938,21 @@ document.addEventListener('DOMContentLoaded', function () {
             targetSlug = aliasMap[targetSlug];
         }
 
+        openCategoryCatalog(targetSlug, false);
         var matchingCard = document.querySelector('.rs-pillar-card[data-category-slug="' + targetSlug + '"]');
         if (matchingCard) {
-            openCategoryCatalog(targetSlug, false);
             setTimeout(function () {
-                var targetAnchor = document.getElementById(targetSlug) || matchingCard;
-                if (targetAnchor) {
-                    targetAnchor.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                if (masterSection) {
+                    masterSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
                 }
             }, 120);
-        } else {
-            openCategoryCatalog(targetSlug, true);
         }
     }
 
     handleCategoryDeepLink();
     window.addEventListener('hashchange', handleCategoryDeepLink);
 
-    // ── 4. Student Registration Modal Flow ──
+    // ── 3. Student Registration Modal Flow ──
     var regModal = document.getElementById('rs-activity-reg-modal');
     var regBackdrop = document.getElementById('rs-reg-backdrop');
     var regCloseBtn = document.getElementById('rs-reg-close-btn');

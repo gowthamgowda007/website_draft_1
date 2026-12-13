@@ -34,18 +34,16 @@
 
     var delays = [0, 80, 160, 240, 320];
 
-    /* Value cards – staggered from left */
+    /* Value cards – gentle opacity reveal */
     document.querySelectorAll('.rs-value-card').forEach(function (el, i) {
       el.classList.add('rs-sr-left');
       el.style.setProperty('--sr-delay', delays[Math.min(i, 4)] + 'ms');
       srObserver.observe(el);
     });
 
-    /* Center cards – staggered from right */
-    document.querySelectorAll('.rs-center-card').forEach(function (el, i) {
-      el.classList.add('rs-sr-right');
-      el.style.setProperty('--sr-delay', delays[Math.min(i, 4)] + 'ms');
-      srObserver.observe(el);
+    /* Keep center cards immediately visible so search filter never traps hidden cards at opacity:0 */
+    document.querySelectorAll('.rs-center-card').forEach(function (el) {
+      el.classList.add('rs-sr-visible');
     });
 
     /* Team cards – staggered up */
@@ -183,6 +181,7 @@
         (function step(now) {
           var elapsed = now - start;
           var p    = Math.min(elapsed / dur, 1);
+          var ease = 1 - Math.pow(1 - p, 3);
           var currentVal = Math.round(ease * target);
           var noComma = target === 1972 || el.getAttribute('data-no-comma') === 'true' || (target >= 1900 && target <= 2099);
           el.textContent = (noComma ? String(currentVal) : currentVal.toLocaleString()) + suffix;
@@ -314,6 +313,78 @@
     }, { threshold: 0.05 });
     var vg = document.querySelector('.rs-value-grid');
     if (vg) valueGridObs.observe(vg);
+  }
+
+  /* ─────────────────────────────────────────────────────────────
+     13. HOMEPAGE HERO IMAGE SLIDER
+  ───────────────────────────────────────────────────────────── */
+  var heroSliderFrame = document.querySelector('[data-hero-slider]');
+  if (heroSliderFrame) {
+    var heroSlides = Array.from(heroSliderFrame.querySelectorAll('.rs-hero-slide'));
+    if (heroSlides.length > 1) {
+      var heroDots = Array.from(heroSliderFrame.querySelectorAll('.rs-hero-slider-dot'));
+      var prevHeroBtn = heroSliderFrame.querySelector('.rs-hero-slider-prev');
+      var nextHeroBtn = heroSliderFrame.querySelector('.rs-hero-slider-next');
+      var activeSlideIdx = 0;
+      var heroSliderTimer = null;
+
+      var setActiveHeroSlide = function (idx) {
+        activeSlideIdx = (idx + heroSlides.length) % heroSlides.length;
+        heroSlides.forEach(function (slide, i) {
+          slide.classList.toggle('is-active', i === activeSlideIdx);
+        });
+        heroDots.forEach(function (dot, i) {
+          var active = i === activeSlideIdx;
+          dot.classList.toggle('is-active', active);
+          dot.setAttribute('aria-pressed', active ? 'true' : 'false');
+        });
+      };
+
+      var startHeroAutoPlay = function () {
+        if (reducedMotion || heroSliderTimer) return;
+        heroSliderTimer = setInterval(function () {
+          setActiveHeroSlide(activeSlideIdx + 1);
+        }, 2500);
+      };
+
+      var stopHeroAutoPlay = function () {
+        if (heroSliderTimer) {
+          clearInterval(heroSliderTimer);
+          heroSliderTimer = null;
+        }
+      };
+
+      if (prevHeroBtn) {
+        prevHeroBtn.addEventListener('click', function () {
+          stopHeroAutoPlay();
+          setActiveHeroSlide(activeSlideIdx - 1);
+          startHeroAutoPlay();
+        });
+      }
+      if (nextHeroBtn) {
+        nextHeroBtn.addEventListener('click', function () {
+          stopHeroAutoPlay();
+          setActiveHeroSlide(activeSlideIdx + 1);
+          startHeroAutoPlay();
+        });
+      }
+      heroDots.forEach(function (dot) {
+        dot.addEventListener('click', function () {
+          var targetIdx = parseInt(dot.getAttribute('data-slide-index') || '0', 10);
+          stopHeroAutoPlay();
+          setActiveHeroSlide(targetIdx);
+          startHeroAutoPlay();
+        });
+      });
+
+      heroSliderFrame.addEventListener('mouseenter', stopHeroAutoPlay);
+      heroSliderFrame.addEventListener('mouseleave', startHeroAutoPlay);
+      heroSliderFrame.addEventListener('focusin', stopHeroAutoPlay);
+      heroSliderFrame.addEventListener('focusout', startHeroAutoPlay);
+
+      setActiveHeroSlide(0);
+      startHeroAutoPlay();
+    }
   }
 
 })();

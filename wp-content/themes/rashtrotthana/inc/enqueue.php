@@ -24,7 +24,7 @@ function rashtrotthana_enqueue_assets() {
         'rashtrotthana-inner-pages',
         get_template_directory_uri() . '/assets/css/inner-pages.css',
         array( 'rashtrotthana-style' ),
-        '2.2.0'
+        '2.3.0'
     );
 
     wp_enqueue_style(

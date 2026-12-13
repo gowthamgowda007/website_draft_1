@@ -13,9 +13,52 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-define( 'RCHT_VERSION',    '1.7.4' );
+define( 'RCHT_VERSION',    '1.8.0' );
 define( 'RCHT_PLUGIN_DIR', plugin_dir_path( __FILE__ ) );
 define( 'RCHT_PLUGIN_URL', plugin_dir_url( __FILE__ ) );
+
+function rcht_get_live_centers_data(): array {
+    $live = [];
+    if ( function_exists( 'rs_get_centers' ) ) {
+        $centers = rs_get_centers();
+        foreach ( $centers as $c ) {
+            $name    = trim( (string) ( $c['name'] ?? '' ) );
+            $slug    = sanitize_title( (string) ( $c['id'] ?? $name ) );
+            $address = trim( (string) ( $c['address'] ?? '' ) );
+            $phone   = trim( (string) ( $c['phone'] ?? '' ) );
+            $email   = trim( (string) ( $c['email'] ?? '' ) );
+            $hours   = trim( (string) ( $c['hours'] ?? '' ) );
+            $area    = trim( (string) ( $c['area'] ?? '' ) );
+            $map_url = trim( (string) ( $c['map_url'] ?? '' ) );
+
+            if ( $map_url === '' ) {
+                $map_url = 'https://www.google.com/maps/search/?api=1&query=' . rawurlencode( 'Rashtrotthana Yoga ' . $name . ' ' . $address );
+            }
+            if ( $hours === '' || $hours === 'Please refer to batch timings' ) {
+                $hours = trim( (string) ( $c['timing_label'] ?? 'Morning & Evening Batches' ) );
+            }
+
+            $programs = '';
+            if ( ! empty( $c['programs'] ) && is_array( $c['programs'] ) ) {
+                $programs = implode( ', ', array_map( 'sanitize_text_field', $c['programs'] ) );
+            }
+
+            $live[] = [
+                'id'       => $slug,
+                'name'     => $name,
+                'area'     => $area,
+                'address'  => $address ?: ( $area ? $area . ', Bengaluru' : 'Bengaluru' ),
+                'phone'    => $phone,
+                'email'    => $email,
+                'hours'    => $hours,
+                'timings'  => $hours,
+                'maps_url' => esc_url_raw( $map_url ),
+                'programs' => $programs,
+            ];
+        }
+    }
+    return $live;
+}
 
 function rcht_enqueue_assets(): void {
     wp_enqueue_style(
@@ -37,7 +80,8 @@ function rcht_enqueue_assets(): void {
         [
             'dataUrl'  => RCHT_PLUGIN_URL . 'assets/data/responses.json?v=' . RCHT_VERSION,
             'botName'  => 'Yoga Assistant',
-            'greeting' => "Namaskara! 🙏 Welcome to Rashtrotthana Yoga.\n\nWe help you explore our yoga centres and programs.",
+            'greeting' => "Namaskara! Welcome to Rashtrotthana Yoga.\n\nWe help you explore our yoga centres and programs.",
+            'centers'  => rcht_get_live_centers_data(),
         ]
     );
 }
@@ -107,7 +151,7 @@ function rcht_render_chatbot(): void {
             <span id="rcht-toggle-icon-close" aria-hidden="true" style="display:none;">
                 <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
             </span>
-            <div id="rcht-tooltip" role="tooltip" aria-hidden="true">Namaskara! 🙏 Ask Yoga Assistant</div>
+            <div id="rcht-tooltip" role="tooltip" aria-hidden="true">Namaskara! Ask Yoga Assistant</div>
             <span id="rcht-unread-badge" aria-label="New message" hidden></span>
         </button>
     </div>

@@ -17,17 +17,17 @@ function radm_get_all_modules(): array {
             'icon'   => '<path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>',
             'desc'   => 'Overview, quick stats & recent activity',
         ],
+        'centers'       => [
+            'slug'   => 'radm-centers',
+            'label'  => 'Centers',
+            'icon'   => '<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>',
+            'desc'   => 'Centers, operating hours & yoga batches',
+        ],
         'registrations' => [
             'slug'   => 'radm-registrations',
             'label'  => 'Registrations',
             'icon'   => '<path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/>',
             'desc'   => 'Participant submissions, statuses & CSV exports',
-        ],
-        'gallery'       => [
-            'slug'   => 'radm-gallery',
-            'label'  => 'Gallery',
-            'icon'   => '<rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>',
-            'desc'   => 'Photos, videos & media management',
         ],
         'form-groups'   => [
             'slug'   => 'radm-form-groups',
@@ -35,23 +35,29 @@ function radm_get_all_modules(): array {
             'icon'   => '<path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/>',
             'desc'   => 'Single registration link with center Google forms',
         ],
+        'gallery'       => [
+            'slug'   => 'radm-gallery',
+            'label'  => 'Gallery',
+            'icon'   => '<rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>',
+            'desc'   => 'Event galleries, hero slider & homepage key moments',
+        ],
+        'announcements' => [
+            'slug'   => 'radm-announcements',
+            'label'  => 'Announcements',
+            'icon'   => '<path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>',
+            'desc'   => 'Homepage promotional pop-ups & scheduled announcements',
+        ],
+        'news'          => [
+            'slug'   => 'radm-news',
+            'label'  => 'News & Updates',
+            'icon'   => '<path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/>',
+            'desc'   => 'News articles & press releases',
+        ],
         'whatsapp'      => [
             'slug'   => 'radm-whatsapp',
-            'label'  => 'WhatsApp (WATI)',
+            'label'  => 'WATI',
             'icon'   => '<path d="M21 11.5a8.38 8.38 0 01-.9 3.8 8.5 8.5 0 01-7.6 4.7 8.38 8.38 0 01-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 01-.9-3.8 8.5 8.5 0 014.7-7.6 8.38 8.38 0 013.8-.9h.5a8.48 8.48 0 018 8v.5z"/>',
             'desc'   => 'WhatsApp templates, messaging & broadcasts',
-        ],
-        'roles'         => [
-            'slug'   => 'radm-roles',
-            'label'  => 'Roles & Responsibilities',
-            'icon'   => '<path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/>',
-            'desc'   => 'Staff roles, access permissions & center scopes',
-        ],
-        'centers'       => [
-            'slug'   => 'radm-centers',
-            'label'  => 'Centers',
-            'icon'   => '<path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>',
-            'desc'   => 'Centers, operating hours & yoga batches',
         ],
         'pages'         => [
             'slug'   => 'radm-pages',
@@ -59,11 +65,11 @@ function radm_get_all_modules(): array {
             'icon'   => '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/>',
             'desc'   => 'Activities, Events, FAQs & Inquiries',
         ],
-        'news'          => [
-            'slug'   => 'radm-news',
-            'label'  => 'News & Updates',
-            'icon'   => '<path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8"/><path d="M15 18h-5"/><path d="M10 6h8v4h-8V6Z"/>',
-            'desc'   => 'News articles, announcements & press releases',
+        'roles'         => [
+            'slug'   => 'radm-roles',
+            'label'  => 'Roles & Responsibilities',
+            'icon'   => '<path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/>',
+            'desc'   => 'Staff roles, access permissions & center scopes',
         ],
         'settings'      => [
             'slug'   => 'radm-settings',
@@ -75,7 +81,7 @@ function radm_get_all_modules(): array {
 }
 
 /**
- * Returns the 8 assignable module options shown in Roles & Responsibilities.
+ * Returns the assignable module options shown in Roles & Responsibilities.
  * Combines Registrations & Form Groups into one permission option.
  */
 function radm_get_assignable_modules(): array {
@@ -85,6 +91,11 @@ function radm_get_assignable_modules(): array {
             'desc'    => 'Overview, quick stats & recent activity',
             'modules' => [ 'dashboard' ],
         ],
+        'centers'             => [
+            'label'   => 'Centers',
+            'desc'    => 'Centers, operating hours & yoga batch timings',
+            'modules' => [ 'centers' ],
+        ],
         'registrations_forms' => [
             'label'   => 'Registration & Form Groups',
             'desc'    => 'Participant submissions, exports & center form links',
@@ -92,8 +103,18 @@ function radm_get_assignable_modules(): array {
         ],
         'gallery'             => [
             'label'   => 'Gallery',
-            'desc'    => 'Event photo galleries & media management',
+            'desc'    => 'Event galleries, hero slider & key moments management',
             'modules' => [ 'gallery' ],
+        ],
+        'announcements'       => [
+            'label'   => 'Announcements',
+            'desc'    => 'Homepage announcement pop-ups, posters & scheduling',
+            'modules' => [ 'announcements' ],
+        ],
+        'news'                => [
+            'label'   => 'News & Updates',
+            'desc'    => 'News articles & press releases',
+            'modules' => [ 'news' ],
         ],
         'whatsapp'            => [
             'label'   => 'WATI',
@@ -104,16 +125,6 @@ function radm_get_assignable_modules(): array {
             'label'   => 'Content Pages',
             'desc'    => 'Activities, Events, FAQs & Inquiries',
             'modules' => [ 'pages' ],
-        ],
-        'news'                => [
-            'label'   => 'News & Updates',
-            'desc'    => 'News articles, announcements & press releases',
-            'modules' => [ 'news' ],
-        ],
-        'centers'             => [
-            'label'   => 'Centers',
-            'desc'    => 'Centers, operating hours & yoga batch timings',
-            'modules' => [ 'centers' ],
         ],
         'settings'            => [
             'label'   => 'Settings',
@@ -693,7 +704,7 @@ function radm_time_to_minutes( string $raw ): int {
 }
 
 /**
- * Formats selected days + mode into a clean readable label (e.g. "Monday–Friday" or "Mon–Sat").
+ * Formats selected days + mode into a clean readable label (e.g. "Monday–Saturday", "Tuesday, Thursday").
  */
 function radm_format_days_label( string $day_mode, array $days, bool $compact = false ): string {
     $day_map = [
@@ -715,9 +726,9 @@ function radm_format_days_label( string $day_mode, array $days, bool $compact = 
     }
 
     $clean = [];
-    foreach ( $order as $code ) {
+    foreach ( $order as $idx => $code ) {
         if ( in_array( $code, $days, true ) ) {
-            $clean[] = $code;
+            $clean[] = $idx;
         }
     }
     if ( empty( $clean ) ) {
@@ -726,13 +737,42 @@ function radm_format_days_label( string $day_mode, array $days, bool $compact = 
     if ( count( $clean ) === 7 ) {
         return $compact ? 'Mon–Sun' : 'Monday–Sunday';
     }
-    if ( count( $clean ) === 1 ) {
-        return $compact ? $clean[0] : $day_map[ $clean[0] ];
+
+    $label_for = static function ( int $idx ) use ( $order, $day_map, $compact ): string {
+        $code = $order[ $idx ];
+        return $compact ? $code : $day_map[ $code ];
+    };
+
+    // Group consecutive day indices into clean readable ranges (e.g. Monday–Saturday, Saturday–Sunday)
+    $groups = [];
+    $start  = $clean[0];
+    $prev   = $clean[0];
+    $count  = count( $clean );
+    for ( $i = 1; $i < $count; $i++ ) {
+        if ( $clean[ $i ] === $prev + 1 ) {
+            $prev = $clean[ $i ];
+        } else {
+            $groups[] = [ $start, $prev ];
+            $start    = $clean[ $i ];
+            $prev     = $clean[ $i ];
+        }
+    }
+    $groups[] = [ $start, $prev ];
+
+    $parts = [];
+    foreach ( $groups as $g ) {
+        [ $g_start, $g_end ] = $g;
+        $len = $g_end - $g_start + 1;
+        if ( $len >= 3 || ( $len === 2 && $g_start === 5 && $g_end === 6 ) ) {
+            $parts[] = $label_for( $g_start ) . '–' . $label_for( $g_end );
+        } elseif ( $len === 2 ) {
+            $parts[] = $label_for( $g_start ) . ', ' . $label_for( $g_end );
+        } else {
+            $parts[] = $label_for( $g_start );
+        }
     }
 
-    return implode( ' AND ', $compact ? $clean : array_map( static function ( $day ) use ( $day_map ) {
-        return $day_map[ $day ];
-    }, $clean ) );
+    return implode( ', ', $parts );
 }
 
 /**
@@ -943,6 +983,9 @@ function radm_sanitize_yoga_programs( $raw_input ) {
             $raw_day_timings = isset( $batch['day_timings'] ) && is_array( $batch['day_timings'] )
                 ? $batch['day_timings']
                 : [];
+            $raw_time_slots  = isset( $batch['time_slots'] ) && is_array( $batch['time_slots'] )
+                ? $batch['time_slots']
+                : [];
             $use_day_timings = ! empty( $batch['day_timings_enabled'] ) || ! empty( $raw_day_timings );
 
             if ( $batch_name === '' ) {
@@ -951,53 +994,119 @@ function radm_sanitize_yoga_programs( $raw_input ) {
             if ( empty( $days ) ) {
                 return new \WP_Error( 'invalid_batch_days', 'Please select at least one day for "' . $prog_name . ' — ' . $batch_name . '".' );
             }
-            if ( $start_time === '' || $end_time === '' ) {
-                return new \WP_Error( 'invalid_batch_time', 'Please choose valid AM/PM start and end times for "' . $prog_name . ' — ' . $batch_name . '".' );
-            }
-            if ( radm_time_to_minutes( $start_time ) >= radm_time_to_minutes( $end_time ) ) {
-                return new \WP_Error( 'invalid_batch_range', 'End time must be later than start time for "' . $prog_name . ' — ' . $batch_name . '".' );
+
+            $time_slots = [];
+            if ( ! $use_day_timings ) {
+                if ( ! empty( $raw_time_slots ) ) {
+                    foreach ( $raw_time_slots as $slot ) {
+                        if ( ! is_array( $slot ) ) {
+                            continue;
+                        }
+                        $slot_start = radm_format_time_12h( (string) ( $slot['start_time'] ?? '' ) );
+                        $slot_end   = radm_format_time_12h( (string) ( $slot['end_time'] ?? '' ) );
+                        if ( $slot_start === '' || $slot_end === '' ) {
+                            return new \WP_Error( 'invalid_batch_time', 'Please choose valid AM/PM start and end times for "' . $prog_name . ' — ' . $batch_name . '".' );
+                        }
+                        if ( radm_time_to_minutes( $slot_start ) >= radm_time_to_minutes( $slot_end ) ) {
+                            return new \WP_Error( 'invalid_batch_range', 'End time must be later than start time for "' . $prog_name . ' — ' . $batch_name . '".' );
+                        }
+                        $time_slots[] = [
+                            'start_time' => $slot_start,
+                            'end_time'   => $slot_end,
+                        ];
+                    }
+                }
+                if ( empty( $time_slots ) ) {
+                    if ( $start_time === '' || $end_time === '' ) {
+                        return new \WP_Error( 'invalid_batch_time', 'Please choose valid AM/PM start and end times for "' . $prog_name . ' — ' . $batch_name . '".' );
+                    }
+                    if ( radm_time_to_minutes( $start_time ) >= radm_time_to_minutes( $end_time ) ) {
+                        return new \WP_Error( 'invalid_batch_range', 'End time must be later than start time for "' . $prog_name . ' — ' . $batch_name . '".' );
+                    }
+                    $time_slots[] = [
+                        'start_time' => $start_time,
+                        'end_time'   => $end_time,
+                    ];
+                }
+                $start_time = $time_slots[0]['start_time'];
+                $end_time   = $time_slots[0]['end_time'];
             }
 
             $day_timings = [];
             if ( $use_day_timings ) {
                 $timed_days = [];
+                $day_order  = array_flip( $days );
                 foreach ( $raw_day_timings as $day_timing ) {
                     if ( ! is_array( $day_timing ) ) {
                         continue;
                     }
                     $day = sanitize_text_field( (string) ( $day_timing['day'] ?? '' ) );
-                    if ( ! in_array( $day, $days, true ) || isset( $timed_days[ $day ] ) ) {
-                        return new \WP_Error( 'invalid_day_timing', 'Each selected day must have exactly one timing for "' . $prog_name . ' — ' . $batch_name . '".' );
+                    if ( ! in_array( $day, $days, true ) ) {
+                        continue;
                     }
 
-                    $day_start = radm_format_time_12h( (string) ( $day_timing['start_time'] ?? '' ) );
-                    $day_end   = radm_format_time_12h( (string) ( $day_timing['end_time'] ?? '' ) );
-                    if ( $day_start === '' || $day_end === '' || radm_time_to_minutes( $day_start ) >= radm_time_to_minutes( $day_end ) ) {
-                        return new \WP_Error( 'invalid_day_time_range', 'Please choose valid start and end times for ' . $day . ' in "' . $prog_name . ' — ' . $batch_name . '".' );
+                    $day_slots = [];
+                    if ( isset( $day_timing['slots'] ) && is_array( $day_timing['slots'] ) && ! empty( $day_timing['slots'] ) ) {
+                        foreach ( $day_timing['slots'] as $ds_row ) {
+                            if ( ! is_array( $ds_row ) ) {
+                                continue;
+                            }
+                            $day_start = radm_format_time_12h( (string) ( $ds_row['start_time'] ?? '' ) );
+                            $day_end   = radm_format_time_12h( (string) ( $ds_row['end_time'] ?? '' ) );
+                            if ( $day_start === '' || $day_end === '' || radm_time_to_minutes( $day_start ) >= radm_time_to_minutes( $day_end ) ) {
+                                return new \WP_Error( 'invalid_day_time_range', 'Please choose valid start and end times for ' . $day . ' in "' . $prog_name . ' — ' . $batch_name . '".' );
+                            }
+                            $day_slots[] = [
+                                'start_time' => $day_start,
+                                'end_time'   => $day_end,
+                            ];
+                        }
+                    } else {
+                        $day_start = radm_format_time_12h( (string) ( $day_timing['start_time'] ?? '' ) );
+                        $day_end   = radm_format_time_12h( (string) ( $day_timing['end_time'] ?? '' ) );
+                        if ( $day_start === '' || $day_end === '' || radm_time_to_minutes( $day_start ) >= radm_time_to_minutes( $day_end ) ) {
+                            return new \WP_Error( 'invalid_day_time_range', 'Please choose valid start and end times for ' . $day . ' in "' . $prog_name . ' — ' . $batch_name . '".' );
+                        }
+                        $day_slots[] = [
+                            'start_time' => $day_start,
+                            'end_time'   => $day_end,
+                        ];
                     }
 
-                    $timed_days[ $day ] = true;
-                    $day_timings[] = [
-                        'day'        => $day,
-                        'start_time' => $day_start,
-                        'end_time'   => $day_end,
-                    ];
+                    foreach ( $day_slots as $ds_item ) {
+                        $timed_days[ $day ] = true;
+                        $day_timings[] = [
+                            'day'        => $day,
+                            'start_time' => $ds_item['start_time'],
+                            'end_time'   => $ds_item['end_time'],
+                        ];
+                    }
                 }
 
                 if ( count( $timed_days ) !== count( $days ) ) {
-                    return new \WP_Error( 'missing_day_timing', 'Please set a timing for every selected day in "' . $prog_name . ' — ' . $batch_name . '".' );
+                    return new \WP_Error( 'missing_day_timing', 'Please set at least one timing slot for every selected day in "' . $prog_name . ' — ' . $batch_name . '".' );
+                }
+
+                usort( $day_timings, static function ( $a, $b ) use ( $day_order ) {
+                    return ( $day_order[ $a['day'] ] ?? 99 ) <=> ( $day_order[ $b['day'] ] ?? 99 );
+                } );
+
+                if ( ! empty( $day_timings ) ) {
+                    $start_time = $day_timings[0]['start_time'];
+                    $end_time   = $day_timings[0]['end_time'];
                 }
             }
 
             $clean_batches[] = [
-                'batch_name' => $batch_name,
-                'day_mode'   => $day_mode,
-                'days'       => $days,
-                'days_label' => radm_format_days_label( $day_mode, $days, true ),
-                'start_time' => $start_time,
-                'end_time'   => $end_time,
+                'batch_name'          => $batch_name,
+                'day_mode'            => $day_mode,
+                'days'                => $days,
+                'days_label'          => radm_format_days_label( $day_mode, $days, false ),
+                'start_time'          => $start_time,
+                'end_time'            => $end_time,
+                'time_slots'          => $time_slots,
                 'day_timings_enabled' => $use_day_timings,
-                'day_timings' => $day_timings,
+                'day_timings'         => $day_timings,
             ];
         }
 
@@ -1118,6 +1227,79 @@ window.RADMConfig = window.RADMConfig || {
                     $active = ( $current_page === $item['slug'] ) ? ' active' : '';
                 }
             ?>
+            <?php if ( $mod_key === 'centers' ) :
+                $c_tab        = sanitize_key( $_GET['tab'] ?? '' );
+                $c_action     = sanitize_key( $_GET['action'] ?? '' );
+                $is_c_add     = ( $current_page === 'radm-centers' && $c_action === 'add' );
+                $is_c_batches = ( $current_page === 'radm-centers' && $c_tab === 'batches' );
+                $is_c_manage  = ( $current_page === 'radm-centers' && ! $is_c_add && ! $is_c_batches );
+            ?>
+            <div class="radm-nav-group">
+                <button type="button"
+                        class="radm-nav-item radm-nav-dropdown-btn<?php echo $active; ?>"
+                        aria-expanded="false"
+                        aria-controls="radm-nav-sub-centers"
+                        title="<?php echo esc_attr( $item['label'] ); ?>">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <?php echo $item['icon']; ?>
+                    </svg>
+                    <span class="radm-nav-label"><?php echo esc_html( $item['label'] ); ?></span>
+                    <svg class="radm-nav-caret" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polyline points="6 9 12 15 18 9"/>
+                    </svg>
+                </button>
+                <div class="radm-nav-sub" id="radm-nav-sub-centers" hidden>
+                    <a href="<?php echo esc_url( admin_url( 'admin.php?page=radm-centers&action=add' ) ); ?>" class="radm-nav-sub-item<?php echo $is_c_add ? ' active' : ''; ?>">
+                        <span class="radm-sub-dot"></span> Add Center
+                    </a>
+                    <a href="<?php echo esc_url( admin_url( 'admin.php?page=radm-centers' ) ); ?>" class="radm-nav-sub-item<?php echo $is_c_manage ? ' active' : ''; ?>">
+                        <span class="radm-sub-dot"></span> Manage Centers
+                    </a>
+                    <a href="<?php echo esc_url( admin_url( 'admin.php?page=radm-centers&tab=batches' ) ); ?>" class="radm-nav-sub-item<?php echo $is_c_batches ? ' active' : ''; ?>">
+                        <span class="radm-sub-dot"></span> Batch &amp; Timing Management
+                    </a>
+                </div>
+            </div>
+            <?php elseif ( $mod_key === 'pages' ) :
+                $cur_sec = sanitize_key( $_GET['section'] ?? 'activities' );
+            ?>
+            <div class="radm-nav-group">
+                <button type="button"
+                        class="radm-nav-item radm-nav-dropdown-btn<?php echo $active; ?>"
+                        aria-expanded="false"
+                        aria-controls="radm-nav-sub-pages"
+                        title="<?php echo esc_attr( $item['label'] ); ?>">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <?php echo $item['icon']; ?>
+                    </svg>
+                    <span class="radm-nav-label"><?php echo esc_html( $item['label'] ); ?></span>
+                    <svg class="radm-nav-caret" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+                         stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polyline points="6 9 12 15 18 9"/>
+                    </svg>
+                </button>
+                <div class="radm-nav-sub" id="radm-nav-sub-pages" hidden>
+                    <a href="<?php echo esc_url( admin_url( 'admin.php?page=radm-pages&section=activities' ) ); ?>" class="radm-nav-sub-item<?php echo ( $current_page === 'radm-pages' && $cur_sec === 'activities' ) ? ' active' : ''; ?>">
+                        <span class="radm-sub-dot"></span> Activities
+                    </a>
+                    <a href="<?php echo esc_url( admin_url( 'admin.php?page=radm-pages&section=faqs' ) ); ?>" class="radm-nav-sub-item<?php echo ( $current_page === 'radm-pages' && $cur_sec === 'faqs' ) ? ' active' : ''; ?>">
+                        <span class="radm-sub-dot"></span> FAQ
+                    </a>
+                    <a href="<?php echo esc_url( admin_url( 'admin.php?page=radm-pages&section=events' ) ); ?>" class="radm-nav-sub-item<?php echo ( $current_page === 'radm-pages' && $cur_sec === 'events' ) ? ' active' : ''; ?>">
+                        <span class="radm-sub-dot"></span> Events
+                    </a>
+                    <a href="<?php echo esc_url( admin_url( 'admin.php?page=radm-pages&section=inquiries' ) ); ?>" class="radm-nav-sub-item<?php echo ( $current_page === 'radm-pages' && $cur_sec === 'inquiries' ) ? ' active' : ''; ?>">
+                        <span class="radm-sub-dot"></span> Contact Inquiries
+                    </a>
+                    <a href="<?php echo esc_url( admin_url( 'admin.php?page=radm-pages&section=activity-inquiries' ) ); ?>" class="radm-nav-sub-item<?php echo ( $current_page === 'radm-pages' && $cur_sec === 'activity-inquiries' ) ? ' active' : ''; ?>">
+                        <span class="radm-sub-dot"></span> Activity Enquiries
+                    </a>
+                </div>
+            </div>
+            <?php else : ?>
             <a href="<?php echo esc_url( $url ); ?>" class="radm-nav-item<?php echo $active; ?>" title="<?php echo esc_attr( $item['label'] ); ?>">
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
                      stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -1125,26 +1307,6 @@ window.RADMConfig = window.RADMConfig || {
                 </svg>
                 <span class="radm-nav-label"><?php echo esc_html( $item['label'] ); ?></span>
             </a>
-            <?php if ( $mod_key === 'pages' ) : 
-                $cur_sec = sanitize_key( $_GET['section'] ?? 'activities' );
-            ?>
-            <div class="radm-nav-sub">
-                <a href="<?php echo esc_url( admin_url( 'admin.php?page=radm-pages&section=activities' ) ); ?>" class="radm-nav-sub-item<?php echo ( $current_page === 'radm-pages' && $cur_sec === 'activities' ) ? ' active' : ''; ?>">
-                    <span class="radm-sub-dot"></span> Activities
-                </a>
-                <a href="<?php echo esc_url( admin_url( 'admin.php?page=radm-pages&section=events' ) ); ?>" class="radm-nav-sub-item<?php echo ( $current_page === 'radm-pages' && $cur_sec === 'events' ) ? ' active' : ''; ?>">
-                    <span class="radm-sub-dot"></span> Events
-                </a>
-                <a href="<?php echo esc_url( admin_url( 'admin.php?page=radm-pages&section=faqs' ) ); ?>" class="radm-nav-sub-item<?php echo ( $current_page === 'radm-pages' && $cur_sec === 'faqs' ) ? ' active' : ''; ?>">
-                    <span class="radm-sub-dot"></span> FAQs
-                </a>
-                <a href="<?php echo esc_url( admin_url( 'admin.php?page=radm-pages&section=inquiries' ) ); ?>" class="radm-nav-sub-item<?php echo ( $current_page === 'radm-pages' && $cur_sec === 'inquiries' ) ? ' active' : ''; ?>">
-                    <span class="radm-sub-dot"></span> Contact Inquiries
-                </a>
-                <a href="<?php echo esc_url( admin_url( 'admin.php?page=radm-pages&section=activity-inquiries' ) ); ?>" class="radm-nav-sub-item<?php echo ( $current_page === 'radm-pages' && $cur_sec === 'activity-inquiries' ) ? ' active' : ''; ?>">
-                    <span class="radm-sub-dot"></span> Activity Enquiries
-                </a>
-            </div>
             <?php endif; ?>
             <?php endforeach; ?>
         </nav>

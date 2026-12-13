@@ -69,10 +69,29 @@
                 fd.append( k, v );
             }
         } );
-        fetch( ajaxUrl, { method: 'POST', body: fd } )
+        fetch( ajaxUrl, { method: 'POST', credentials: 'same-origin', body: fd } )
             .then( function ( r ) { return r.json(); } )
             .then( callback )
             .catch( function () { radmToast( 'Network error. Please try again.', 'error' ); } );
+    }
+
+    function radmPost( action, data ) {
+        var fd = new FormData();
+        fd.append( 'action', action );
+        fd.append( 'nonce',  nonce  );
+        if ( data && typeof data === 'object' ) {
+            Object.keys( data ).forEach( function ( k ) {
+                var v = data[ k ];
+                if ( v === undefined || v === null ) return;
+                if ( Array.isArray( v ) ) {
+                    v.forEach( function ( item ) { fd.append( k + '[]', item ); } );
+                } else {
+                    fd.append( k, v );
+                }
+            } );
+        }
+        return fetch( ajaxUrl, { method: 'POST', credentials: 'same-origin', body: fd } )
+            .then( function ( r ) { return r.json(); } );
     }
 
     /* ── Header: date + user ──────────────────────────────────────────── */
@@ -2739,6 +2758,385 @@
             } );
         }
 
+        /* ── Homepage Hero Slider & Key Moments Tabs ─────────────────── */
+        var colTabsWrap   = document.getElementById( 'radm-gallery-collection-tabs' );
+        var eventsPanelEl = document.getElementById( 'radm-gallery-events-panel' );
+        var heroPanelEl   = document.getElementById( 'radm-gallery-hero-panel' );
+        var momentsPanelEl= document.getElementById( 'radm-gallery-moments-panel' );
+        var heroCountEl   = document.getElementById( 'radm-hm-count-hero' );
+        var momentsCountEl= document.getElementById( 'radm-hm-count-moments' );
+
+        function setGalleryCollectionTab( colKey, updateUrl ) {
+            var valid = [ 'events', 'hero-slider', 'key-moments' ].indexOf( colKey ) !== -1 ? colKey : 'events';
+            if ( colTabsWrap ) {
+                colTabsWrap.querySelectorAll( '.radm-gcol-tab' ).forEach( function ( btn ) {
+                    var active = btn.getAttribute( 'data-collection' ) === valid;
+                    btn.classList.toggle( 'is-active', active );
+                    btn.setAttribute( 'aria-selected', active ? 'true' : 'false' );
+                } );
+            }
+            if ( eventsPanelEl )  eventsPanelEl.style.display  = valid === 'events' ? '' : 'none';
+            if ( heroPanelEl )    heroPanelEl.style.display    = valid === 'hero-slider' ? '' : 'none';
+            if ( momentsPanelEl ) momentsPanelEl.style.display = valid === 'key-moments' ? '' : 'none';
+
+            if ( updateUrl && window.history && window.history.replaceState ) {
+                var u = new URL( window.location.href );
+                u.searchParams.set( 'tab', valid );
+                window.history.replaceState( {}, '', u.toString() );
+            }
+        }
+
+        if ( colTabsWrap ) {
+            colTabsWrap.addEventListener( 'click', function ( e ) {
+                var btn = e.target.closest( '.radm-gcol-tab' );
+                if ( ! btn ) return;
+                setGalleryCollectionTab( btn.getAttribute( 'data-collection' ) || 'events', true );
+            } );
+        }
+
+        function createHomepageMediaManager( cfg ) {
+            var items = [];
+            var replaceIdx = -1;
+            var dragSrcIdx = -1;
+
+            function syncCounter() {
+                if ( cfg.countEl ) cfg.countEl.textContent = String( items.length );
+            }
+
+            function saveCollection( silent ) {
+                if ( cfg.saveBtn ) setLoading( cfg.saveBtn, true );
+                radmPost( 'radm_save_homepage_media', {
+                    collection: cfg.collection,
+                    items: JSON.stringify( items )
+                } ).then( function ( res ) {
+                    if ( cfg.saveBtn ) setLoading( cfg.saveBtn, false );
+                    if ( res.success && res.data ) {
+                        items = Array.isArray( res.data.items ) ? res.data.items : items;
+                        renderItems();
+                        if ( ! silent ) {
+                            radmToast( res.data.message || 'Saved!', 'success' );
+                        }
+                    } else {
+                        radmToast( ( res.data && res.data.message ) || 'Failed to save images.', 'error' );
+                    }
+                } ).catch( function () {
+                    if ( cfg.saveBtn ) setLoading( cfg.saveBtn, false );
+                    radmToast( 'Network error while saving images.', 'error' );
+                } );
+            }
+
+            function clearDragIndicators() {
+                if ( ! cfg.gridEl ) return;
+                cfg.gridEl.querySelectorAll( '.radm-hm-card' ).forEach( function ( c ) {
+                    c.classList.remove( 'is-dragging', 'is-drop-before', 'is-drop-after' );
+                } );
+            }
+
+            function renderItems() {
+                syncCounter();
+                if ( ! cfg.gridEl ) return;
+                if ( ! items.length ) {
+                    cfg.gridEl.innerHTML = '<div style="grid-column:1/-1;text-align:center;padding:38px 20px;background:#f8fafc;border:1px dashed #cbd5e1;border-radius:12px;">'
+                        + '<p style="margin:0 0 8px;font-size:14px;font-weight:600;color:var(--radm-text);">No images added yet</p>'
+                        + '<p style="margin:0;font-size:12.5px;color:var(--radm-text-muted);">Upload images or choose from the Media Library above.</p>'
+                        + '</div>';
+                    return;
+                }
+
+                var html = '';
+                items.forEach( function ( item, idx ) {
+                    var thumb = item.thumb_url || item.url || '';
+                    html += '<div class="radm-hm-card" draggable="true" data-idx="' + idx + '">'
+                        + '<div class="radm-hm-card-thumb">'
+                        + '<img src="' + esc( thumb ) + '" alt="' + esc( item.alt || item.title || '' ) + '" loading="lazy">'
+                        + '<span class="radm-hm-order-badge">#' + ( idx + 1 ) + '</span>'
+                        + '<span class="radm-hm-drag-badge" title="Drag to reorder">:: Drag</span>'
+                        + '</div>'
+                        + '<div class="radm-hm-card-body">'
+                        + '<input type="text" class="radm-input radm-hm-title-input" data-idx="' + idx + '" value="' + esc( item.title || '' ) + '" placeholder="Caption / Alt title..." />'
+                        + '<div class="radm-hm-card-actions">'
+                        + '<button type="button" class="radm-btn radm-btn-outline radm-hm-btn" data-hm-action="replace-file" data-idx="' + idx + '">Replace</button>'
+                        + '<button type="button" class="radm-btn radm-btn-outline radm-hm-btn" data-hm-action="replace-lib" data-idx="' + idx + '">Library</button>'
+                        + '<button type="button" class="radm-btn radm-btn-outline radm-hm-btn" data-hm-action="move-up" data-idx="' + idx + '"' + ( idx === 0 ? ' disabled' : '' ) + ' title="Move left / up">&larr;</button>'
+                        + '<button type="button" class="radm-btn radm-btn-outline radm-hm-btn" data-hm-action="move-down" data-idx="' + idx + '"' + ( idx === items.length - 1 ? ' disabled' : '' ) + ' title="Move right / down">&rarr;</button>'
+                        + '<button type="button" class="radm-btn radm-btn-danger radm-hm-btn" data-hm-action="delete" data-idx="' + idx + '" style="margin-left:auto;">Delete</button>'
+                        + '</div>'
+                        + '</div>'
+                        + '</div>';
+                } );
+                cfg.gridEl.innerHTML = html;
+            }
+
+            function uploadSingleFile( file ) {
+                var fd = new FormData();
+                fd.append( 'action', 'radm_direct_image_upload' );
+                fd.append( 'nonce', nonce );
+                fd.append( 'image_file', file );
+                return fetch( ajaxUrl, { method: 'POST', credentials: 'same-origin', body: fd } )
+                    .then( function ( r ) { return r.json(); } );
+            }
+
+            function handleMultipleUpload( fileList ) {
+                var files = Array.prototype.slice.call( fileList || [] ).filter( function ( f ) {
+                    return f && ( ! f.type || f.type.indexOf( 'image/' ) === 0 );
+                } );
+                if ( ! files.length ) return;
+
+                radmToast( 'Uploading ' + files.length + ' image(s)...', 'info' );
+                var addedCount = 0;
+                var lastErrMsg = '';
+                var chain = Promise.resolve();
+                files.forEach( function ( file ) {
+                    chain = chain.then( function () {
+                        return uploadSingleFile( file ).then( function ( res ) {
+                            if ( res && res.success && res.data && res.data.url ) {
+                                items.push( {
+                                    attachment_id: parseInt( res.data.attachment_id || 0, 10 ) || 0,
+                                    url: res.data.url,
+                                    thumb_url: res.data.thumb_url || res.data.url,
+                                    title: res.data.filename ? res.data.filename.replace( /\.[^.]+$/, '' ) : '',
+                                    alt: ''
+                                } );
+                                addedCount++;
+                            } else if ( res && res.data && res.data.message ) {
+                                lastErrMsg = res.data.message;
+                            }
+                        } );
+                    } );
+                } );
+
+                chain.then( function () {
+                    if ( addedCount > 0 ) {
+                        renderItems();
+                        saveCollection( false );
+                    } else {
+                        radmToast( lastErrMsg || 'Failed to upload selected image(s).', 'error' );
+                    }
+                } ).catch( function () {
+                    radmToast( 'Upload failed. Please try again.', 'error' );
+                } );
+            }
+
+            if ( cfg.uploadBtn && cfg.fileInput ) {
+                cfg.uploadBtn.addEventListener( 'click', function () { cfg.fileInput.click(); } );
+                cfg.fileInput.addEventListener( 'change', function () {
+                    var picked = cfg.fileInput.files ? Array.prototype.slice.call( cfg.fileInput.files ) : [];
+                    cfg.fileInput.value = '';
+                    if ( picked.length ) {
+                        handleMultipleUpload( picked );
+                    }
+                } );
+            }
+
+            if ( cfg.dropzoneEl ) {
+                cfg.dropzoneEl.addEventListener( 'dragover', function ( e ) {
+                    e.preventDefault();
+                    cfg.dropzoneEl.classList.add( 'is-dragover' );
+                } );
+                cfg.dropzoneEl.addEventListener( 'dragleave', function () {
+                    cfg.dropzoneEl.classList.remove( 'is-dragover' );
+                } );
+                cfg.dropzoneEl.addEventListener( 'drop', function ( e ) {
+                    e.preventDefault();
+                    cfg.dropzoneEl.classList.remove( 'is-dragover' );
+                    if ( e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length ) {
+                        handleMultipleUpload( e.dataTransfer.files );
+                    }
+                } );
+            }
+
+            if ( cfg.pickLibBtn ) {
+                cfg.pickLibBtn.addEventListener( 'click', function () {
+                    window.radmOpenDbMediaPicker( null, null, null, null, function ( selected ) {
+                        var list = Array.isArray( selected ) ? selected : ( selected && selected.url ? [ selected ] : [] );
+                        if ( ! list.length ) return;
+                        list.forEach( function ( s ) {
+                            items.push( {
+                                attachment_id: parseInt( s.attachment_id || s.id || 0, 10 ) || 0,
+                                url: s.url,
+                                thumb_url: s.thumb_url || s.thumb || s.url,
+                                title: s.title || '',
+                                alt: s.title || ''
+                            } );
+                        } );
+                        renderItems();
+                        saveCollection( false );
+                    }, { multiple: true } );
+                } );
+            }
+
+            if ( cfg.replaceInput ) {
+                cfg.replaceInput.addEventListener( 'change', function () {
+                    if ( replaceIdx < 0 || ! cfg.replaceInput.files || ! cfg.replaceInput.files[0] ) return;
+                    var targetIdx = replaceIdx;
+                    var file = cfg.replaceInput.files[0];
+                    cfg.replaceInput.value = '';
+                    replaceIdx = -1;
+                    radmToast( 'Uploading replacement image...', 'info' );
+                    uploadSingleFile( file ).then( function ( res ) {
+                        if ( res && res.success && res.data && items[ targetIdx ] ) {
+                            items[ targetIdx ].attachment_id = parseInt( res.data.attachment_id || 0, 10 ) || 0;
+                            items[ targetIdx ].url = res.data.url;
+                            items[ targetIdx ].thumb_url = res.data.thumb_url || res.data.url;
+                            renderItems();
+                            saveCollection( false );
+                        } else {
+                            radmToast( ( res && res.data && res.data.message ) || 'Replacement upload failed.', 'error' );
+                        }
+                    } );
+                } );
+            }
+
+            if ( cfg.gridEl ) {
+                cfg.gridEl.addEventListener( 'input', function ( e ) {
+                    var inp = e.target.closest( '.radm-hm-title-input' );
+                    if ( ! inp ) return;
+                    var idx = parseInt( inp.getAttribute( 'data-idx' ) || '-1', 10 );
+                    if ( items[ idx ] ) {
+                        items[ idx ].title = inp.value;
+                        items[ idx ].alt = inp.value;
+                    }
+                } );
+
+                cfg.gridEl.addEventListener( 'click', function ( e ) {
+                    var btn = e.target.closest( '[data-hm-action]' );
+                    if ( ! btn ) return;
+                    var action = btn.getAttribute( 'data-hm-action' );
+                    var idx = parseInt( btn.getAttribute( 'data-idx' ) || '-1', 10 );
+                    if ( idx < 0 || ! items[ idx ] ) return;
+
+                    if ( action === 'replace-file' && cfg.replaceInput ) {
+                        replaceIdx = idx;
+                        cfg.replaceInput.click();
+                    } else if ( action === 'replace-lib' ) {
+                        window.radmOpenDbMediaPicker( null, null, null, null, function ( selected ) {
+                            var picked = Array.isArray( selected ) ? selected[0] : selected;
+                            if ( picked && picked.url && items[ idx ] ) {
+                                items[ idx ].attachment_id = parseInt( picked.attachment_id || picked.id || 0, 10 ) || 0;
+                                items[ idx ].url = picked.url;
+                                items[ idx ].thumb_url = picked.thumb_url || picked.thumb || picked.url;
+                                if ( ! items[ idx ].title && picked.title ) items[ idx ].title = picked.title;
+                                renderItems();
+                                saveCollection( false );
+                            }
+                        }, { multiple: false } );
+                    } else if ( action === 'move-up' && idx > 0 ) {
+                        var tmpUp = items[ idx - 1 ];
+                        items[ idx - 1 ] = items[ idx ];
+                        items[ idx ] = tmpUp;
+                        renderItems();
+                        saveCollection( false );
+                    } else if ( action === 'move-down' && idx < items.length - 1 ) {
+                        var tmpDn = items[ idx + 1 ];
+                        items[ idx + 1 ] = items[ idx ];
+                        items[ idx ] = tmpDn;
+                        renderItems();
+                        saveCollection( false );
+                    } else if ( action === 'delete' ) {
+                        items.splice( idx, 1 );
+                        renderItems();
+                        saveCollection( false );
+                    }
+                } );
+
+                cfg.gridEl.addEventListener( 'dragstart', function ( e ) {
+                    var card = e.target.closest( '.radm-hm-card' );
+                    if ( ! card ) return;
+                    if ( e.target && e.target.tagName === 'INPUT' ) {
+                        e.preventDefault();
+                        return;
+                    }
+                    dragSrcIdx = parseInt( card.getAttribute( 'data-idx' ) || '-1', 10 );
+                    card.classList.add( 'is-dragging' );
+                    if ( e.dataTransfer ) {
+                        e.dataTransfer.effectAllowed = 'move';
+                        e.dataTransfer.setData( 'text/plain', String( dragSrcIdx ) );
+                    }
+                } );
+
+                cfg.gridEl.addEventListener( 'dragover', function ( e ) {
+                    if ( dragSrcIdx < 0 ) return;
+                    var card = e.target.closest( '.radm-hm-card' );
+                    if ( ! card ) return;
+                    e.preventDefault();
+                    clearDragIndicators();
+                    var rect = card.getBoundingClientRect();
+                    var before = ( e.clientX - rect.left ) < ( rect.width / 2 );
+                    card.classList.add( before ? 'is-drop-before' : 'is-drop-after' );
+                } );
+
+                cfg.gridEl.addEventListener( 'drop', function ( e ) {
+                    if ( dragSrcIdx < 0 ) return;
+                    var card = e.target.closest( '.radm-hm-card' );
+                    e.preventDefault();
+                    var targetIdx = card ? parseInt( card.getAttribute( 'data-idx' ) || '-1', 10 ) : -1;
+                    var rect = card ? card.getBoundingClientRect() : null;
+                    var before = rect ? ( ( e.clientX - rect.left ) < ( rect.width / 2 ) ) : true;
+                    clearDragIndicators();
+                    if ( targetIdx < 0 || dragSrcIdx === targetIdx ) {
+                        dragSrcIdx = -1;
+                        return;
+                    }
+                    var moved = items.splice( dragSrcIdx, 1 )[0];
+                    if ( targetIdx > dragSrcIdx ) targetIdx--;
+                    var insertAt = before ? targetIdx : targetIdx + 1;
+                    items.splice( insertAt, 0, moved );
+                    dragSrcIdx = -1;
+                    renderItems();
+                    saveCollection( false );
+                } );
+
+                cfg.gridEl.addEventListener( 'dragend', function () {
+                    dragSrcIdx = -1;
+                    clearDragIndicators();
+                } );
+            }
+
+            if ( cfg.saveBtn ) {
+                cfg.saveBtn.addEventListener( 'click', function () {
+                    saveCollection( false );
+                } );
+            }
+
+            return {
+                setItems: function ( list ) {
+                    items = Array.isArray( list ) ? list.slice() : [];
+                    renderItems();
+                }
+            };
+        }
+
+        var heroMgr = createHomepageMediaManager( {
+            collection: 'hero_slider',
+            gridEl: document.getElementById( 'radm-hero-grid' ),
+            countEl: heroCountEl,
+            dropzoneEl: document.getElementById( 'radm-hero-dropzone' ),
+            uploadBtn: document.getElementById( 'radm-hero-upload-btn' ),
+            pickLibBtn: document.getElementById( 'radm-hero-pick-lib-btn' ),
+            saveBtn: document.getElementById( 'radm-hero-save-btn' ),
+            fileInput: document.getElementById( 'radm-hero-file-input' ),
+            replaceInput: document.getElementById( 'radm-hero-replace-input' )
+        } );
+
+        var momentsMgr = createHomepageMediaManager( {
+            collection: 'key_moments',
+            gridEl: document.getElementById( 'radm-moments-grid' ),
+            countEl: momentsCountEl,
+            dropzoneEl: document.getElementById( 'radm-moments-dropzone' ),
+            uploadBtn: document.getElementById( 'radm-moments-upload-btn' ),
+            pickLibBtn: document.getElementById( 'radm-moments-pick-lib-btn' ),
+            saveBtn: document.getElementById( 'radm-moments-save-btn' ),
+            fileInput: document.getElementById( 'radm-moments-file-input' ),
+            replaceInput: document.getElementById( 'radm-moments-replace-input' )
+        } );
+
+        radmPost( 'radm_get_homepage_media', {} ).then( function ( res ) {
+            if ( res.success && res.data ) {
+                heroMgr.setItems( res.data.hero_slider || [] );
+                momentsMgr.setItems( res.data.key_moments || [] );
+            }
+        } );
+
     } // end radm-gallery
 
     /* ═══════════════════════════════════════════════════════════════════
@@ -3034,7 +3432,8 @@
                 // Modules Tags
                 var modsHtml = '';
                 if ( u.is_super_admin ) {
-                    modsHtml = '<span class="radm-tag-pill" style="background:#f0fdf4;color:#166534;border-color:#bbf7d0;">👑 Full Access (All 8 Modules)</span>';
+                    var totalModCnt = Object.keys( assignableMap ).length || 9;
+                    modsHtml = '<span class="radm-tag-pill" style="background:#f0fdf4;color:#166534;border-color:#bbf7d0;">👑 Full Access (All ' + totalModCnt + ' Modules)</span>';
                 } else if ( u.module_items && u.module_items.length ) {
                     modsHtml = '<div class="radm-module-tags-list">';
                     u.module_items.forEach( function ( mi ) {
@@ -3639,7 +4038,8 @@
                 var modTags = '';
                 var rModList = Array.isArray( rInfo.assignable_modules ) ? rInfo.assignable_modules : ( rInfo.modules || [] );
                 if ( rKey === 'administrator' ) {
-                    modTags = '<span class="radm-tag-pill" style="background:#f0fdf4;color:#166534;border-color:#bbf7d0;">👑 Full Access (All 8 Modules)</span>';
+                    var totalModCntR = Object.keys( assignableMap ).length || 9;
+                    modTags = '<span class="radm-tag-pill" style="background:#f0fdf4;color:#166534;border-color:#bbf7d0;">👑 Full Access (All ' + totalModCntR + ' Modules)</span>';
                 } else if ( rModList.length ) {
                     modTags = '<div class="radm-module-tags-list">';
                     rModList.forEach( function ( mk ) {
@@ -4538,11 +4938,416 @@
             }
         } );
         sidebar.addEventListener( 'click', function ( e ) {
+            var dropBtn = e.target.closest( '.radm-nav-dropdown-btn' );
+            if ( dropBtn ) {
+                e.preventDefault();
+                var group = dropBtn.closest( '.radm-nav-group' );
+                var subEl = group ? group.querySelector( '.radm-nav-sub' ) : null;
+                if ( group && subEl ) {
+                    var nextOpen = ! group.classList.contains( 'is-open' );
+                    group.classList.toggle( 'is-open', nextOpen );
+                    subEl.hidden = ! nextOpen;
+                    dropBtn.setAttribute( 'aria-expanded', nextOpen ? 'true' : 'false' );
+                }
+                return;
+            }
             if ( mqDrawer.matches && e.target.closest( 'a' ) ) {
                 closeDrawer();
             }
         } );
     } )();
+
+    /* ═══════════════════════════════════════════════════════════════════
+       ANNOUNCEMENTS MODULE CONTROLLER (Dashboard, Form, Poster & Preview)
+       ═══════════════════════════════════════════════════════════════════ */
+    if ( curPage === 'radm-announcements' || document.getElementById( 'radm-ann-table' ) ) {
+        var annTbody       = document.getElementById( 'radm-ann-tbody' );
+        var annStatusTabs  = document.getElementById( 'radm-ann-status-tabs' );
+        var annSearchInput = document.getElementById( 'radm-ann-search-input' );
+        var annCreateBtn   = document.getElementById( 'radm-ann-create-btn' );
+
+        var annOverlay     = document.getElementById( 'radm-ann-modal-overlay' );
+        var annModalTitle  = document.getElementById( 'radm-ann-modal-title' );
+        var annModalClose  = document.getElementById( 'radm-ann-modal-close' );
+        var annModalCancel = document.getElementById( 'radm-ann-modal-cancel' );
+        var annForm        = document.getElementById( 'radm-ann-form' );
+        var annSaveBtn     = document.getElementById( 'radm-ann-save-btn' );
+        var annPreviewBtn  = document.getElementById( 'radm-ann-preview-btn' );
+
+        var annIdIn        = document.getElementById( 'radm-ann-id' );
+        var annTitleIn     = document.getElementById( 'radm-ann-title' );
+        var annDescIn      = document.getElementById( 'radm-ann-desc' );
+        var annEvDateIn    = document.getElementById( 'radm-ann-event-date' );
+        var annEvTimeIn    = document.getElementById( 'radm-ann-event-time' );
+        var annCtaLinkIn   = document.getElementById( 'radm-ann-cta-link' );
+        var annStartDtIn   = document.getElementById( 'radm-ann-start-dt' );
+        var annEndDtIn     = document.getElementById( 'radm-ann-end-dt' );
+        var annPriorityIn  = document.getElementById( 'radm-ann-priority' );
+        var annFreqIn      = document.getElementById( 'radm-ann-frequency' );
+        var annActiveIn    = document.getElementById( 'radm-ann-active-toggle' );
+
+        var annPosterIdIn  = document.getElementById( 'radm-ann-poster-id' );
+        var annPosterUrlIn = document.getElementById( 'radm-ann-poster-url' );
+        var annPosterImg   = document.getElementById( 'radm-ann-poster-img' );
+        var annPosterPh    = document.getElementById( 'radm-ann-poster-placeholder' );
+        var annPosterFile  = document.getElementById( 'radm-ann-poster-file' );
+        var annUploadBtn   = document.getElementById( 'radm-ann-upload-poster-btn' );
+        var annLibBtn      = document.getElementById( 'radm-ann-lib-poster-btn' );
+        var annRemoveBtn   = document.getElementById( 'radm-ann-remove-poster-btn' );
+
+        var annPrevOverlay = document.getElementById( 'radm-ann-preview-overlay' );
+        var annPrevClose   = document.getElementById( 'radm-ann-preview-close' );
+        var annDelOverlay  = document.getElementById( 'radm-ann-delete-overlay' );
+        var annDelTitle    = document.getElementById( 'radm-ann-delete-title' );
+        var annDelClose    = document.getElementById( 'radm-ann-delete-close' );
+        var annDelCancel   = document.getElementById( 'radm-ann-delete-cancel' );
+        var annDelConfirm  = document.getElementById( 'radm-ann-delete-confirm' );
+
+        var annList        = [];
+        var annFilter      = 'all';
+        var annSearch      = '';
+        var annDeleteId    = 0;
+
+        function setPosterPreview( url, attId ) {
+            if ( annPosterIdIn )  annPosterIdIn.value  = String( attId || 0 );
+            if ( annPosterUrlIn ) annPosterUrlIn.value = url || '';
+            if ( url ) {
+                if ( annPosterImg ) { annPosterImg.src = url; annPosterImg.style.display = 'block'; }
+                if ( annPosterPh )  annPosterPh.style.display = 'none';
+                if ( annRemoveBtn ) annRemoveBtn.style.display = 'inline-flex';
+            } else {
+                if ( annPosterImg ) { annPosterImg.src = ''; annPosterImg.style.display = 'none'; }
+                if ( annPosterPh )  annPosterPh.style.display = 'flex';
+                if ( annRemoveBtn ) annRemoveBtn.style.display = 'none';
+            }
+        }
+
+        function updateAnnCounts( counts ) {
+            if ( ! counts ) return;
+            [ 'all', 'active', 'scheduled', 'inactive', 'expired' ].forEach( function ( k ) {
+                var el = document.getElementById( 'radm-acount-' + k );
+                if ( el ) el.textContent = String( counts[ k ] || 0 );
+            } );
+        }
+
+        function renderAnnouncements() {
+            if ( ! annTbody ) return;
+            if ( ! annList.length ) {
+                annTbody.innerHTML = '<tr><td colspan="7" style="text-align:center;padding:48px 20px;color:var(--radm-text-muted);">'
+                    + '<div style="font-size:15px;font-weight:600;color:var(--radm-text);margin-bottom:6px;">No announcements found</div>'
+                    + '<div style="font-size:13px;margin-bottom:14px;">Create an announcement to display a monthly yoga batch or event pop-up on the homepage.</div>'
+                    + '</td></tr>';
+                return;
+            }
+
+            var badgeMap = {
+                active:    { cls: 'radm-badge--green',     label: 'Active' },
+                scheduled: { cls: 'radm-badge--scheduled', label: 'Scheduled' },
+                inactive:  { cls: 'radm-badge--inactive',  label: 'Inactive' },
+                expired:   { cls: 'radm-badge--expired',   label: 'Expired' }
+            };
+
+            var html = '';
+            annList.forEach( function ( a ) {
+                var b = badgeMap[ a.status ] || badgeMap.inactive;
+                var thumb = a.poster_thumb || a.poster_url || '';
+                var thumbHtml = thumb
+                    ? '<img src="' + esc( thumb ) + '" alt="' + esc( a.title ) + '" style="width:54px;height:54px;object-fit:cover;border-radius:8px;border:1px solid var(--radm-border);display:block;" />'
+                    : '<div style="width:54px;height:54px;border-radius:8px;background:#f1f5f9;border:1px solid var(--radm-border);display:flex;align-items:center;justify-content:center;color:#94a3b8;font-size:11px;">No Img</div>';
+
+                var subMeta = [];
+                if ( a.event_date_fmt ) subMeta.push( 'Event: ' + a.event_date_fmt );
+                if ( a.event_time )     subMeta.push( a.event_time );
+                subMeta.push( 'Freq: ' + ( a.frequency || 'session' ).replace( /_/g, ' ' ) );
+
+                html += '<tr data-ann-id="' + a.id + '">'
+                    + '<td>' + thumbHtml + '</td>'
+                    + '<td><strong style="font-size:14px;color:var(--radm-text);display:block;">' + esc( a.title ) + '</strong>'
+                    + '<span style="font-size:12px;color:var(--radm-text-muted);">' + esc( subMeta.join( ' · ' ) ) + '</span></td>'
+                    + '<td style="font-size:12.5px;">' + esc( a.start_fmt || 'Immediate' ) + '</td>'
+                    + '<td style="font-size:12.5px;">' + esc( a.end_fmt || 'No End Date' ) + '</td>'
+                    + '<td><span class="radm-badge ' + b.cls + '">' + esc( b.label ) + '</span></td>'
+                    + '<td><span class="radm-badge" style="background:#f8fafc;color:var(--radm-text);border:1px solid var(--radm-border);">' + esc( a.priority ) + '</span></td>'
+                    + '<td style="text-align:right;"><div class="radm-action-group" style="justify-content:flex-end;gap:6px;">'
+                    + '<button type="button" class="radm-btn radm-btn-outline radm-hm-btn" data-ann-act="toggle" data-id="' + a.id + '">' + ( a.is_active ? 'Deactivate' : 'Activate' ) + '</button>'
+                    + '<button type="button" class="radm-btn radm-btn-outline radm-hm-btn" data-ann-act="preview" data-id="' + a.id + '">Preview</button>'
+                    + '<button type="button" class="radm-btn radm-btn-outline radm-hm-btn" data-ann-act="edit" data-id="' + a.id + '">Edit</button>'
+                    + '<button type="button" class="radm-btn radm-btn-danger radm-hm-btn" data-ann-act="delete" data-id="' + a.id + '">Delete</button>'
+                    + '</div></td>'
+                    + '</tr>';
+            } );
+            annTbody.innerHTML = html;
+        }
+
+        function loadAnnouncements() {
+            radmPost( 'radm_get_announcements', {
+                status: annFilter,
+                search: annSearch
+            } ).then( function ( res ) {
+                if ( res.success && res.data ) {
+                    annList = res.data.announcements || [];
+                    updateAnnCounts( res.data.counts );
+                    renderAnnouncements();
+                } else {
+                    radmToast( ( res.data && res.data.message ) || 'Failed to load announcements.', 'error' );
+                }
+            } );
+        }
+
+        function openAnnModal( item ) {
+            if ( ! annOverlay ) return;
+            var isEdit = !!( item && item.id );
+            if ( annModalTitle ) annModalTitle.textContent = isEdit ? 'Edit Announcement' : 'Create New Announcement';
+            if ( annIdIn )       annIdIn.value       = isEdit ? String( item.id ) : '0';
+            if ( annTitleIn )    annTitleIn.value    = isEdit ? ( item.title || '' ) : '';
+            if ( annDescIn )     annDescIn.value     = isEdit ? ( item.description || '' ) : '';
+            if ( annEvDateIn )   annEvDateIn.value   = isEdit ? ( item.event_date || '' ) : '';
+            if ( annEvTimeIn )   annEvTimeIn.value   = isEdit ? ( item.event_time || '' ) : '';
+            if ( annCtaLinkIn )  annCtaLinkIn.value  = isEdit ? ( item.cta_link || '' ) : '';
+            if ( annStartDtIn )  annStartDtIn.value  = isEdit ? ( item.start_datetime || '' ) : '';
+            if ( annEndDtIn )    annEndDtIn.value    = isEdit ? ( item.end_datetime || '' ) : '';
+            if ( annPriorityIn ) annPriorityIn.value = isEdit ? String( item.priority ) : '10';
+            if ( annFreqIn )     annFreqIn.value     = isEdit ? ( item.frequency || 'every_visit' ) : 'every_visit';
+            if ( annActiveIn )   annActiveIn.checked = isEdit ? !!item.is_active : true;
+            setPosterPreview( isEdit ? ( item.poster_url || '' ) : '', isEdit ? ( item.poster_id || 0 ) : 0 );
+            annOverlay.classList.add( 'radm-modal-open' );
+            annOverlay.setAttribute( 'aria-hidden', 'false' );
+        }
+
+        function closeAnnModal() {
+            if ( ! annOverlay ) return;
+            annOverlay.classList.remove( 'radm-modal-open' );
+            annOverlay.setAttribute( 'aria-hidden', 'true' );
+        }
+
+        function openAnnPreview( data ) {
+            if ( ! annPrevOverlay ) return;
+            var pImg  = document.getElementById( 'radm-ann-prev-img' );
+            var pTit  = document.getElementById( 'radm-ann-prev-title' );
+            var pMeta = document.getElementById( 'radm-ann-prev-meta' );
+            var pDesc = document.getElementById( 'radm-ann-prev-desc' );
+            var pCta  = document.getElementById( 'radm-ann-prev-cta' );
+
+            if ( pImg ) {
+                if ( data.poster_url ) {
+                    pImg.src = data.poster_url;
+                    pImg.style.display = 'block';
+                } else {
+                    pImg.style.display = 'none';
+                }
+            }
+            if ( pTit )  pTit.textContent  = data.title || 'Announcement Preview';
+            if ( pDesc ) pDesc.textContent = data.description || '';
+            if ( pMeta ) {
+                var pills = '';
+                if ( data.event_date ) pills += '<span class="radm-badge radm-badge--green">' + esc( data.event_date ) + '</span>';
+                if ( data.event_time ) pills += '<span class="radm-badge radm-badge--scheduled">' + esc( data.event_time ) + '</span>';
+                pMeta.innerHTML = pills;
+            }
+            if ( pCta ) {
+                if ( data.cta_link ) {
+                    pCta.href = data.cta_link;
+                    pCta.style.display = 'inline-flex';
+                } else {
+                    pCta.style.display = 'none';
+                }
+            }
+            annPrevOverlay.classList.add( 'radm-modal-open' );
+            annPrevOverlay.setAttribute( 'aria-hidden', 'false' );
+        }
+
+        if ( annPrevClose ) {
+            annPrevClose.addEventListener( 'click', function () {
+                annPrevOverlay.classList.remove( 'radm-modal-open' );
+                annPrevOverlay.setAttribute( 'aria-hidden', 'true' );
+            } );
+        }
+        if ( annPrevOverlay ) {
+            annPrevOverlay.addEventListener( 'click', function ( e ) {
+                if ( e.target === annPrevOverlay ) {
+                    annPrevOverlay.classList.remove( 'radm-modal-open' );
+                    annPrevOverlay.setAttribute( 'aria-hidden', 'true' );
+                }
+            } );
+        }
+
+        if ( annCreateBtn )   annCreateBtn.addEventListener( 'click', function () { openAnnModal( null ); } );
+        if ( annModalClose )  annModalClose.addEventListener( 'click', closeAnnModal );
+        if ( annModalCancel ) annModalCancel.addEventListener( 'click', closeAnnModal );
+        if ( annOverlay ) {
+            annOverlay.addEventListener( 'click', function ( e ) {
+                if ( e.target === annOverlay ) closeAnnModal();
+            } );
+        }
+
+        if ( annPreviewBtn ) {
+            annPreviewBtn.addEventListener( 'click', function () {
+                openAnnPreview( {
+                    title:       annTitleIn ? annTitleIn.value : '',
+                    description: annDescIn ? annDescIn.value : '',
+                    poster_url:  annPosterUrlIn ? annPosterUrlIn.value : '',
+                    event_date:  annEvDateIn ? annEvDateIn.value : '',
+                    event_time:  annEvTimeIn ? annEvTimeIn.value : '',
+                    cta_link:    annCtaLinkIn ? annCtaLinkIn.value : ''
+                } );
+            } );
+        }
+
+        if ( annUploadBtn && annPosterFile ) {
+            annUploadBtn.addEventListener( 'click', function () { annPosterFile.click(); } );
+            annPosterFile.addEventListener( 'change', function () {
+                if ( ! annPosterFile.files || ! annPosterFile.files[0] ) return;
+                var fd = new FormData();
+                fd.append( 'action', 'radm_direct_image_upload' );
+                fd.append( 'nonce', nonce );
+                fd.append( 'image_file', annPosterFile.files[0] );
+                annPosterFile.value = '';
+                radmToast( 'Uploading poster...', 'info' );
+                fetch( ajaxUrl, { method: 'POST', credentials: 'same-origin', body: fd } )
+                    .then( function ( r ) { return r.json(); } )
+                    .then( function ( res ) {
+                        if ( res.success && res.data ) {
+                            setPosterPreview( res.data.url, res.data.attachment_id );
+                            radmToast( 'Poster uploaded.', 'success' );
+                        } else {
+                            radmToast( ( res.data && res.data.message ) || 'Poster upload failed.', 'error' );
+                        }
+                    } );
+            } );
+        }
+
+        if ( annLibBtn ) {
+            annLibBtn.addEventListener( 'click', function () {
+                window.radmOpenDbMediaPicker( null, null, null, null, function ( selected ) {
+                    var picked = Array.isArray( selected ) ? selected[0] : selected;
+                    if ( picked && picked.url ) {
+                        setPosterPreview( picked.url, picked.attachment_id || picked.id || 0 );
+                    }
+                }, { multiple: false } );
+            } );
+        }
+
+        if ( annRemoveBtn ) {
+            annRemoveBtn.addEventListener( 'click', function () { setPosterPreview( '', 0 ); } );
+        }
+
+        if ( annForm ) {
+            annForm.addEventListener( 'submit', function ( e ) {
+                e.preventDefault();
+                setLoading( annSaveBtn, true );
+                radmPost( 'radm_save_announcement', {
+                    announcement_id: annIdIn ? annIdIn.value : '0',
+                    title:           annTitleIn ? annTitleIn.value : '',
+                    description:     annDescIn ? annDescIn.value : '',
+                    poster_id:       annPosterIdIn ? annPosterIdIn.value : '0',
+                    poster_url:      annPosterUrlIn ? annPosterUrlIn.value : '',
+                    event_date:      annEvDateIn ? annEvDateIn.value : '',
+                    event_time:      annEvTimeIn ? annEvTimeIn.value : '',
+                    cta_link:        annCtaLinkIn ? annCtaLinkIn.value : '',
+                    start_datetime:  annStartDtIn ? annStartDtIn.value : '',
+                    end_datetime:    annEndDtIn ? annEndDtIn.value : '',
+                    priority:        annPriorityIn ? annPriorityIn.value : '10',
+                    frequency:       annFreqIn ? annFreqIn.value : 'session',
+                    is_active:       ( annActiveIn && annActiveIn.checked ) ? '1' : ''
+                } ).then( function ( res ) {
+                    setLoading( annSaveBtn, false );
+                    if ( res.success ) {
+                        closeAnnModal();
+                        radmToast( ( res.data && res.data.message ) || 'Announcement saved!', 'success' );
+                        loadAnnouncements();
+                    } else {
+                        radmToast( ( res.data && res.data.message ) || 'Failed to save announcement.', 'error' );
+                    }
+                } ).catch( function () {
+                    setLoading( annSaveBtn, false );
+                    radmToast( 'Network error while saving announcement.', 'error' );
+                } );
+            } );
+        }
+
+        if ( annStatusTabs ) {
+            annStatusTabs.addEventListener( 'click', function ( e ) {
+                var tab = e.target.closest( '.radm-gallery-tab' );
+                if ( ! tab ) return;
+                annStatusTabs.querySelectorAll( '.radm-gallery-tab' ).forEach( function ( b ) { b.classList.remove( 'is-active' ); } );
+                tab.classList.add( 'is-active' );
+                annFilter = tab.getAttribute( 'data-status' ) || 'all';
+                loadAnnouncements();
+            } );
+        }
+
+        if ( annSearchInput ) {
+            annSearchInput.addEventListener( 'input', function () {
+                annSearch = annSearchInput.value.trim();
+                loadAnnouncements();
+            } );
+        }
+
+        if ( annTbody ) {
+            annTbody.addEventListener( 'click', function ( e ) {
+                var btn = e.target.closest( '[data-ann-act]' );
+                if ( ! btn ) return;
+                var act = btn.getAttribute( 'data-ann-act' );
+                var id  = parseInt( btn.getAttribute( 'data-id' ) || '0', 10 );
+                var obj = annList.find( function ( x ) { return x.id === id; } );
+
+                if ( act === 'edit' && obj ) {
+                    openAnnModal( obj );
+                } else if ( act === 'preview' && obj ) {
+                    openAnnPreview( {
+                        title: obj.title,
+                        description: obj.description,
+                        poster_url: obj.poster_url,
+                        event_date: obj.event_date_fmt || obj.event_date,
+                        event_time: obj.event_time,
+                        cta_link: obj.cta_link
+                    } );
+                } else if ( act === 'toggle' && id ) {
+                    radmPost( 'radm_toggle_announcement_status', { announcement_id: id } ).then( function ( res ) {
+                        if ( res.success ) {
+                            radmToast( ( res.data && res.data.message ) || 'Updated.', 'success' );
+                            loadAnnouncements();
+                        } else {
+                            radmToast( ( res.data && res.data.message ) || 'Failed to update status.', 'error' );
+                        }
+                    } );
+                } else if ( act === 'delete' && id ) {
+                    annDeleteId = id;
+                    if ( annDelTitle ) annDelTitle.textContent = obj ? '"' + obj.title + '"' : 'this announcement';
+                    if ( annDelOverlay ) {
+                        annDelOverlay.classList.add( 'radm-modal-open' );
+                        annDelOverlay.setAttribute( 'aria-hidden', 'false' );
+                    }
+                }
+            } );
+        }
+
+        function closeAnnDelModal() {
+            annDeleteId = 0;
+            if ( annDelOverlay ) {
+                annDelOverlay.classList.remove( 'radm-modal-open' );
+                annDelOverlay.setAttribute( 'aria-hidden', 'true' );
+            }
+        }
+        if ( annDelClose )  annDelClose.addEventListener( 'click', closeAnnDelModal );
+        if ( annDelCancel ) annDelCancel.addEventListener( 'click', closeAnnDelModal );
+        if ( annDelConfirm ) {
+            annDelConfirm.addEventListener( 'click', function () {
+                if ( ! annDeleteId ) return;
+                radmPost( 'radm_delete_announcement', { announcement_id: annDeleteId } ).then( function ( res ) {
+                    closeAnnDelModal();
+                    if ( res.success ) {
+                        radmToast( ( res.data && res.data.message ) || 'Announcement deleted.', 'success' );
+                        loadAnnouncements();
+                    } else {
+                        radmToast( ( res.data && res.data.message ) || 'Failed to delete announcement.', 'error' );
+                    }
+                } );
+            } );
+        }
+
+        loadAnnouncements();
+    }
 
 } )();
 

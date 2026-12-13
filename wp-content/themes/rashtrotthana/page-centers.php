@@ -346,8 +346,9 @@ unset( $c );
                 <p class="rs-status-count">
                     Showing <span id="rs-centers-count">4</span> of <span id="rs-centers-total"><?php echo count($centers); ?></span> Centers
                 </p>
-                <div class="rs-status-hint">
-                    <span>💡 Click any card or pin to highlight on map &amp; view batch schedules</span>
+                <div class="rs-status-hint" style="display:inline-flex;align-items:center;gap:6px;">
+                    <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                    <span>Click any card or pin to highlight on map &amp; view batch schedules</span>
                 </div>
             </div>
         </div>
@@ -431,7 +432,10 @@ unset( $c );
                                     </div>
 
                                     <div class="rs-directory-card-footer">
-                                        <a href="tel:<?php echo esc_attr( preg_replace('/[^0-9+]/', '', $center['phone']) ); ?>" class="rs-directory-phone-link" title="Call center" onclick="event.stopPropagation();">
+                                        <?php
+                                        $raw_phone_href = preg_match( '/\+?[0-9][0-9\-\s]{5,}/', (string) $center['phone'], $pm ) ? preg_replace( '/[^0-9+]/', '', $pm[0] ) : preg_replace( '/[^0-9+]/', '', (string) $center['phone'] );
+                                        ?>
+                                        <a href="tel:<?php echo esc_attr( $raw_phone_href ); ?>" class="rs-directory-phone-link" title="Call center" onclick="event.stopPropagation();">
                                             <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                                 <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
                                             </svg>
@@ -462,8 +466,9 @@ unset( $c );
                             </button>
                         </div>
                         <div id="rs-leaflet-map" class="rs-leaflet-map"></div>
-                        <div class="rs-map-footer-hint">
-                            <span>💡 Click any card or pin to highlight &amp; view batch schedules</span>
+                        <div class="rs-map-footer-hint" style="display:flex;align-items:center;gap:6px;">
+                            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                            <span>Click any card or pin to highlight &amp; view batch schedules</span>
                         </div>
                     </div>
                 </div>
@@ -542,7 +547,10 @@ unset( $c );
                                 </div>
 
                                 <div class="rs-directory-card-footer">
-                                    <a href="tel:<?php echo esc_attr( preg_replace('/[^0-9+]/', '', $center['phone']) ); ?>" class="rs-directory-phone-link" title="Call center" onclick="event.stopPropagation();">
+                                    <?php
+                                    $raw_phone_href = preg_match( '/\+?[0-9][0-9\-\s]{5,}/', (string) $center['phone'], $pm ) ? preg_replace( '/[^0-9+]/', '', $pm[0] ) : preg_replace( '/[^0-9+]/', '', (string) $center['phone'] );
+                                    ?>
+                                    <a href="tel:<?php echo esc_attr( $raw_phone_href ); ?>" class="rs-directory-phone-link" title="Call center" onclick="event.stopPropagation();">
                                         <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                                             <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
                                         </svg>
@@ -717,25 +725,7 @@ unset( $c );
                                 <p class="rs-center-modal-section-subtitle">Structured yoga programs and batch schedules conducted at this center.</p>
                             </div>
                         </div>
-                        <div class="rs-yoga-programs-grid">
-                            <?php foreach ( $yoga_programs_grouped as $yp ) : ?>
-                                <div class="rs-yoga-program-card">
-                                    <div class="rs-yoga-program-head">
-                                        <h4 class="rs-yoga-program-title"><?php echo esc_html( $yp['program_name'] ); ?></h4>
-                                        <span class="rs-center-act-badge"><?php echo esc_html( count( $yp['batches'] ) . ' ' . ( count( $yp['batches'] ) === 1 ? 'Batch' : 'Batches' ) ); ?></span>
-                                    </div>
-                                    <div class="rs-yoga-batch-list">
-                                        <?php foreach ( $yp['batches'] as $yb ) : ?>
-                                            <div class="rs-yoga-batch-row">
-                                                <span class="rs-yoga-batch-name"><?php echo esc_html( $yb['batch_name'] ); ?></span>
-                                                <span class="rs-yoga-batch-days"><?php echo esc_html( $yb['days_label'] ); ?></span>
-                                                <span class="rs-yoga-batch-time"><?php echo esc_html( $yb['time_label'] ?? ( $yb['start_time'] . ' – ' . $yb['end_time'] ) ); ?></span>
-                                            </div>
-                                        <?php endforeach; ?>
-                                    </div>
-                                </div>
-                            <?php endforeach; ?>
-                        </div>
+                        <?php get_template_part( 'template-parts/center-programs-grid', null, array( 'yoga_programs_grouped' => $yoga_programs_grouped ) ); ?>
                     </div>
                 <?php endif; ?>
 
@@ -958,7 +948,7 @@ document.addEventListener('DOMContentLoaded', function () {
                     '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a8 8 0 0 0-8 8c0 5.25 8 12 8 12s8-6.75 8-12a8 8 0 0 0-8-8Z"/><circle cx="12" cy="10" r="3"/></svg> ' +
                     center.area +
                 '</p>' +
-                '<p class="rs-map-popup-timing">☀ ' + (center.timing_label || center.hours) + '</p>' +
+                '<p class="rs-map-popup-timing" style="display:flex;align-items:center;gap:5px;"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg><span>' + (center.timing_label || center.hours) + '</span></p>' +
                 '<div style="display:flex;gap:6px;margin-top:10px;">' +
                     '<button type="button" class="rs-map-popup-btn rs-open-center-modal-btn" data-modal="center-modal-' + center.id + '" style="flex:1;margin-top:0;">View Details →</button>' +
                     '<a href="' + directionsUrl + '" target="_blank" rel="noopener" class="rs-map-popup-btn" style="flex:1;margin-top:0;background:var(--color-maroon);color:#fff;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;">Directions ↗</a>' +

@@ -14,7 +14,7 @@ body:not(.home) {
 body:not(.home) main[class$="-page"] {
     position: relative;
     isolation: isolate;
-    overflow: hidden;
+    overflow-x: clip;
     background: transparent !important;
 }
 
@@ -45,10 +45,10 @@ body:not(.home) .rs-navbar.is-scrolled {
    3. HERO SECTIONS — dramatic, warm, branded
    ---------------------------------------------------------- */
 
-/* Base hero sizing */
+/* Base hero sizing (compact web standard banner height) */
 body:not(.home) [class*="-hero"] {
     position: relative;
-    min-height: 580px;
+    min-height: 210px;
     overflow: hidden;
 }
 
@@ -57,7 +57,8 @@ body:not(.home) [class*="-hero-inner"] {
     z-index: 2;
     display: flex;
     align-items: center;
-    min-height: 580px;
+    min-height: 210px;
+    padding-block: 1.25rem;
 }
 
 /* Hero overlay image – warm cream gradient wash */
@@ -66,11 +67,11 @@ body:not(.home) [class*="-hero-image"] {
     background-size: cover !important;
 }
 
-/* All hero H1 titles – bold, crisp, no blur */
+/* All hero H1 titles – bold, crisp, proportional */
 body:not(.home) [class*="-hero"] h1 {
-    font-size: clamp(3rem, 5.5vw, 5rem) !important;
-    line-height: 1.04 !important;
-    letter-spacing: -.045em !important;
+    font-size: clamp(1.85rem, 3vw, 2.5rem) !important;
+    line-height: 1.12 !important;
+    letter-spacing: -.03em !important;
     text-wrap: balance;
     color: #404E3B;
     -webkit-text-fill-color: unset !important;
@@ -833,14 +834,12 @@ body:not(.home) .rs-btn {
 }
 
 /* ----------------------------------------------------------
-   18. INNER PAGE SCROLL-REVEAL (enhanced from navigation.js)
+   18. INNER PAGE SCROLL-REVEAL (opacity-only, no jump/shift)
    ---------------------------------------------------------- */
 body:not(.home) .rs-page-reveal {
     opacity: 0;
-    transform: translateY(24px);
-    transition:
-        opacity 650ms cubic-bezier(.25,.8,.25,1) var(--reveal-delay, 0ms),
-        transform 650ms cubic-bezier(.25,.8,.25,1) var(--reveal-delay, 0ms);
+    transform: none;
+    transition: opacity 280ms ease var(--reveal-delay, 0ms);
 }
 
 body:not(.home) .rs-page-reveal.is-visible {

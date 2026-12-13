@@ -68,9 +68,14 @@ document.addEventListener('DOMContentLoaded', function () {
       });
     }, { threshold: 0.08 });
     revealItems.forEach(function (item, index) {
-      item.classList.add('rs-page-reveal');
-      item.style.setProperty('--reveal-delay', String(Math.min(index * 35, 280)) + 'ms');
-      revealObserver.observe(item);
+      var rect = item.getBoundingClientRect();
+      if (rect.top < window.innerHeight * 0.95) {
+        item.classList.add('rs-page-reveal', 'is-visible');
+      } else {
+        item.classList.add('rs-page-reveal');
+        item.style.setProperty('--reveal-delay', String(Math.min(index * 25, 150)) + 'ms');
+        revealObserver.observe(item);
+      }
     });
   }
 
@@ -178,4 +183,28 @@ document.addEventListener('DOMContentLoaded', function () {
       });
     }
   }
+
+  // Toggle "Show More" / "Show Less" on Yoga Program cards with > 6 batches
+  document.addEventListener('click', function (e) {
+    const toggleBtn = e.target.closest('.rs-yoga-batches-toggle');
+    if (!toggleBtn) return;
+
+    const card = toggleBtn.closest('.rs-yoga-program-card');
+    if (!card) return;
+
+    const isExpanded = toggleBtn.getAttribute('aria-expanded') === 'true';
+    const nextExpanded = !isExpanded;
+    toggleBtn.setAttribute('aria-expanded', nextExpanded ? 'true' : 'false');
+
+    card.querySelectorAll('.rs-yoga-batch-extra').forEach(function (row) {
+      row.hidden = !nextExpanded;
+    });
+
+    const textEl = toggleBtn.querySelector('.rs-yoga-batches-toggle-text');
+    if (textEl) {
+      const moreLbl = toggleBtn.getAttribute('data-more-label') || 'Show More';
+      const lessLbl = toggleBtn.getAttribute('data-less-label') || 'Show Less';
+      textEl.textContent = nextExpanded ? lessLbl : moreLbl;
+    }
+  });
 });

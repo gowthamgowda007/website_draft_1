@@ -49,7 +49,11 @@ html body .rs-homepage {
 }
 
 html body:not(.home) {
-    padding-top: 106px !important;
+    padding-top: 84px !important;
+}
+
+html body:not(.home) .rs-site-header {
+    padding-top: 14px !important;
 }
 
 /* --------------------------------------------------------------------------
@@ -186,7 +190,7 @@ html body .rs-gallery-page .rs-container {
     backdrop-filter: blur(18px) !important;
 }
 
-/* Keep Inner Page Header Sections Open & Airy (Matching Homepage Hero) */
+/* Keep Inner Page Header Sections Compact & Standard-Height */
 html body .rs-about-header-section .rs-container,
 html body .rs-act-header-section .rs-container,
 html body .rs-centers-header-section .rs-container,
@@ -198,8 +202,9 @@ html body .rs-contact-header-section .rs-container {
     box-shadow: none !important;
     -webkit-backdrop-filter: none !important;
     backdrop-filter: none !important;
-    padding-top: 1.5rem !important;
-    padding-bottom: 1.25rem !important;
+    padding: 0.45rem 1.25rem 0.5rem !important;
+    margin-top: 0.1rem !important;
+    margin-bottom: 0.1rem !important;
 }
 
 html body .rs-about-header-section,
@@ -208,7 +213,7 @@ html body .rs-centers-header-section,
 html body .rs-events-header-section,
 html body .rs-gallery-header-section,
 html body .rs-contact-header-section {
-    padding: 1.65rem 0 1.25rem !important;
+    padding: 0.55rem 0 0.45rem !important;
     background: transparent !important;
 }
 
@@ -216,7 +221,7 @@ html body .rs-mandala-section {
     opacity: 0.14 !important;
 }
 
-/* Inner Page Header Typography Matching "Yoga for Healthier Communities" */
+/* Compact Inner Page Header Typography (Website Standard Proportions) */
 html body .rs-about-page-title,
 html body .rs-act-page-title,
 html body .rs-centers-main-title,
@@ -224,10 +229,11 @@ html body .rs-events-page-title,
 html body .rs-gallery-page-title,
 html body .rs-contact-page-title {
     color: #1a221c !important;
-    font-size: clamp(2.15rem, 3.8vw, 3.25rem) !important;
+    font-size: clamp(1.75rem, 2.75vw, 2.35rem) !important;
     font-weight: 600 !important;
-    line-height: 1.12 !important;
-    letter-spacing: -0.025em !important;
+    line-height: 1.15 !important;
+    letter-spacing: -0.02em !important;
+    margin: 0.25rem 0 0.45rem !important;
 }
 
 html body .rs-about-page-title em,
@@ -257,8 +263,24 @@ html body .rs-events-page-subtitle,
 html body .rs-gallery-page-subtitle,
 html body .rs-contact-page-subtitle {
     color: #465349 !important;
-    font-size: clamp(0.98rem, 1.15vw, 1.08rem) !important;
-    line-height: 1.65 !important;
+    font-size: clamp(0.92rem, 1.05vw, 1rem) !important;
+    line-height: 1.5 !important;
+    margin: 0 auto 0.8rem !important;
+}
+
+/* Compact Inner Page Stat Bars inside Headers */
+html body .rs-about-stats-bar,
+html body .rs-events-stats-bar,
+html body .rs-gallery-stats-bar {
+    margin-top: 0.25rem !important;
+    margin-bottom: 0.35rem !important;
+    gap: 0.45rem !important;
+}
+
+html body .rs-about-stat-pill,
+html body .rs-events-stat-pill,
+html body .rs-gallery-stat-pill {
+    padding: 0.42rem 0.9rem !important;
 }
 
 /* Inner Page Eyebrow Pills */
@@ -270,17 +292,18 @@ html body .rs-gallery-eyebrow,
 html body .rs-contact-eyebrow {
     display: inline-flex !important;
     align-items: center !important;
-    gap: 10px !important;
-    padding: 5px 16px !important;
+    gap: 8px !important;
+    margin-bottom: 0.4rem !important;
+    padding: 4px 12px !important;
     border-radius: 999px !important;
     background: rgba(255, 255, 255, 0.88) !important;
     border: 1px solid rgba(29, 86, 49, 0.14) !important;
     color: #1d5631 !important;
-    font-size: 0.76rem !important;
+    font-size: 0.7rem !important;
     font-weight: 700 !important;
-    letter-spacing: 0.14em !important;
+    letter-spacing: 0.12em !important;
     text-transform: uppercase !important;
-    box-shadow: 0 6px 18px rgba(28, 48, 32, 0.06) !important;
+    box-shadow: 0 4px 14px rgba(28, 48, 32, 0.05) !important;
 }
 
 html body .rs-about-eyebrow-dot,
@@ -669,11 +692,11 @@ html body .rs-whatsapp-float svg {
 
 @media (max-width: 992px) {
     html body:not(.home) {
-        padding-top: 96px !important;
+        padding-top: 76px !important;
     }
 
     html body .rs-site-header {
-        padding: 24px 12px 0 !important;
+        padding: 14px 12px 0 !important;
     }
 
     html body .rs-navbar {
@@ -718,11 +741,11 @@ html body .rs-whatsapp-float svg {
 
 @media (max-width: 600px) {
     html body:not(.home) {
-        padding-top: 94px !important;
+        padding-top: 72px !important;
     }
 
     html body .rs-site-header {
-        padding: 22px 10px 0 !important;
+        padding: 12px 10px 0 !important;
     }
 
     html body .rs-whatsapp-float {

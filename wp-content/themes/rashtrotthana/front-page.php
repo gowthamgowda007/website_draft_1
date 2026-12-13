@@ -114,8 +114,9 @@
     .rs-centers-action-col {
         display: flex;
         align-items: center;
-        gap: 1rem;
+        justify-content: flex-end;
         flex-wrap: wrap;
+        margin-left: auto;
     }
 
     /* Search Pill */
@@ -203,43 +204,7 @@
         color: #fff !important;
     }
 
-    /* Nearest Center Button */
-    .rs-btn-nearest-center {
-        display: inline-flex;
-        align-items: center;
-        gap: .55rem;
-        height: 2.9rem;
-        padding: 0 1.45rem;
-        border-radius: 999px;
-        background: linear-gradient(135deg, #7B9669 0%, #404E3B 100%);
-        color: #fff !important;
-        font-family: 'Poppins', sans-serif;
-        font-size: .86rem;
-        font-weight: 700;
-        text-decoration: none;
-        white-space: nowrap;
-        border: 1px solid rgba(255, 255, 255, 0.4);
-        cursor: pointer;
-        box-shadow: 0 8px 20px rgba(64, 78, 59, .24);
-        transition: transform 180ms ease, box-shadow 180ms ease, background 180ms ease;
-    }
-
-    .rs-btn-nearest-center svg {
-        width: 1.05rem;
-        height: 1.05rem;
-        fill: none;
-        stroke: currentColor;
-        stroke-width: 2.2;
-        stroke-linecap: round;
-        stroke-linejoin: round;
-    }
-
-    .rs-btn-nearest-center:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 12px 26px rgba(64, 78, 59, .34);
-        background: linear-gradient(135deg, #8ca879 0%, #4a5c43 100%);
-        color: #fff !important;
-    }
+    /* Nearest Center Button removed on homepage */
 
     /* 4-Card Horizontal Grid */
     .rs-homepage .rs-center-cards {
@@ -2070,7 +2035,7 @@ document.addEventListener('DOMContentLoaded', function () {
         var paused = false;
         var animationFrame;
         var lastTimestamp = 0;
-        var speed = 0.055; /* px/ms — smooth, elegant auto-scroll */
+        var speed = 0.12; /* px/ms — crisp, lively photo auto-scroll */
         var position = 0;
 
         var resumeTimer = null;
@@ -2180,6 +2145,8 @@ document.addEventListener('DOMContentLoaded', function () {
     <?php get_template_part('template-parts/home/homepage-sections'); ?>
 
 </main>
+
+<?php get_template_part('template-parts/home/announcement-popup'); ?>
 
 <?php get_footer(); ?>
 

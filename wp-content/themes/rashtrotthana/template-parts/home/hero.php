@@ -4,7 +4,15 @@
  */
 
 $hero_flow_uri = get_template_directory_uri() . '/assets/images/hero-flow';
-$hero_image    = content_url( '/uploads/2026/10/hero-section-1.jpg' );
+$hero_slides   = function_exists( 'rs_get_hero_slider_images' ) ? rs_get_hero_slider_images() : array(
+    array(
+        'id'    => 0,
+        'url'   => content_url( '/uploads/2026/10/hero-section-1.jpg' ),
+        'alt'   => 'Rashtrotthana Yoga community practitioners meditating outdoors',
+        'title' => 'Rashtrotthana Yoga',
+    ),
+);
+$hero_image    = $hero_slides[0]['url'];
 
 $hero_stats = array(
     array(
@@ -163,13 +171,36 @@ $hero_stats = array(
                 </svg>
             </div>
 
-            <!-- Organic clipped real community yoga photo -->
-            <div class="rs-hero-v2-blob-frame">
-                <img class="rs-hero-v2-photo"
-                     src="<?php echo esc_url( $hero_image ); ?>"
-                     alt="Rashtrotthana Yoga community practitioners meditating outdoors"
-                     fetchpriority="high">
+            <!-- Organic clipped real community yoga photo slider -->
+            <div class="rs-hero-v2-blob-frame" data-hero-slider data-slide-count="<?php echo esc_attr( count( $hero_slides ) ); ?>">
+                <div class="rs-hero-slider-track">
+                    <?php foreach ( $hero_slides as $s_idx => $slide ) : ?>
+                        <img class="rs-hero-v2-photo rs-hero-slide <?php echo $s_idx === 0 ? 'is-active' : ''; ?>"
+                             src="<?php echo esc_url( $slide['url'] ); ?>"
+                             alt="<?php echo esc_attr( $slide['alt'] ?: $slide['title'] ); ?>"
+                             <?php echo $s_idx === 0 ? 'fetchpriority="high"' : 'loading="eager" decoding="async"'; ?>>
+                    <?php endforeach; ?>
+                </div>
                 <div class="rs-human-sun-sheen" aria-hidden="true"></div>
+                <?php if ( count( $hero_slides ) > 1 ) : ?>
+                    <div class="rs-hero-slider-controls" aria-label="Hero image slider controls">
+                        <button type="button" class="rs-hero-slider-btn rs-hero-slider-prev" aria-label="Previous hero image">
+                            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+                        </button>
+                        <div class="rs-hero-slider-dots" role="tablist" aria-label="Choose hero slide">
+                            <?php foreach ( $hero_slides as $d_idx => $slide ) : ?>
+                                <button type="button"
+                                        class="rs-hero-slider-dot <?php echo $d_idx === 0 ? 'is-active' : ''; ?>"
+                                        data-slide-index="<?php echo esc_attr( $d_idx ); ?>"
+                                        aria-label="<?php echo esc_attr( 'Slide ' . ( $d_idx + 1 ) ); ?>"
+                                        aria-pressed="<?php echo $d_idx === 0 ? 'true' : 'false'; ?>"></button>
+                            <?php endforeach; ?>
+                        </div>
+                        <button type="button" class="rs-hero-slider-btn rs-hero-slider-next" aria-label="Next hero image">
+                            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+                        </button>
+                    </div>
+                <?php endif; ?>
             </div>
 
             <!-- Green leaf crescent hugging outer lower-right pebble rim (behind photo frame) -->

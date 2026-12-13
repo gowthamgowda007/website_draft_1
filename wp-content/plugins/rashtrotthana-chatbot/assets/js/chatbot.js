@@ -30,8 +30,8 @@
   const tooltip   = document.getElementById('rcht-tooltip');
   const quickBtns = document.querySelectorAll('.rcht-quick-btn');
 
-  /* ── Verified Bangalore Centres List ────────────────────── */
-  const ALL_CENTRES = [
+  /* ── Verified Bangalore Centres List (Synced from Admin DB) ── */
+  const FALLBACK_CENTRES = [
     'Sadashivnagar',
     'Jayanagar',
     'Kundalahalli',
@@ -45,6 +45,73 @@
     'Girinagar',
     'Kalyana Nagar'
   ];
+
+  const liveCentres = (typeof RCHTConfig !== 'undefined' && Array.isArray(RCHTConfig.centers) && RCHTConfig.centers.length)
+    ? RCHTConfig.centers
+    : [];
+
+  function escapeHtml(str) {
+    return String(str || '').replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+
+  function formatPhoneLinks(rawPhone) {
+    if (!rawPhone || typeof rawPhone !== 'string') return '';
+    const parts = rawPhone.split(/[\/,|;]+/).map(function (p) { return p.trim(); }).filter(Boolean);
+    if (!parts.length) return '';
+    return parts.map(function (num) {
+      const hrefNum = num.replace(/[^0-9+]/g, '');
+      if (!hrefNum) return escapeHtml(num);
+      return '<a href="tel:' + escapeHtml(hrefNum) + '" class="rcht-blue-link">' + escapeHtml(num) + '</a>';
+    }).join(' / ');
+  }
+
+  function formatEmailLinks(rawEmail) {
+    if (!rawEmail || typeof rawEmail !== 'string') return '';
+    const parts = rawEmail.split(/[\/,;]+/).map(function (p) { return p.trim(); }).filter(Boolean);
+    if (!parts.length) return '';
+    return parts.map(function (em) {
+      return '<a href="mailto:' + escapeHtml(em) + '" class="rcht-blue-link">' + escapeHtml(em) + '</a>';
+    }).join(', ');
+  }
+
+  function enrichCentreRecord(raw) {
+    if (!raw) return null;
+    const phonesHtml = raw.phones_html || formatPhoneLinks(raw.phone || '');
+    const emailHtml = raw.email_html || formatEmailLinks(raw.email || '');
+    const mapsUrl = raw.maps_url || ('https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('Rashtrotthana Yoga ' + (raw.name || '') + ' ' + (raw.address || '')));
+    return Object.assign({}, raw, {
+      phones_html: phonesHtml,
+      email_html: emailHtml,
+      maps_url: mapsUrl,
+      hours: raw.hours || raw.timings || 'Please contact the center for batch timings',
+      timings: raw.hours || raw.timings || 'Please contact the center for batch timings'
+    });
+  }
+
+  function getAllCentresList() {
+    if (liveCentres.length) {
+      return liveCentres.map(function (c) { return c.name; });
+    }
+    return FALLBACK_CENTRES;
+  }
+
+  function formatCentreDetailsText(c) {
+    const centre = enrichCentreRecord(c);
+    const contactVal = centre.phones_html || 'Available via enquiry';
+    const emailVal = centre.email_html || 'Available via enquiry';
+    const hoursVal = escapeHtml(centre.hours || centre.timings || 'Morning & Evening');
+    const mapsHtml = '<a href="' + escapeHtml(centre.maps_url) + '" target="_blank" rel="noopener noreferrer" class="rcht-blue-link">Open in Google Maps</a>';
+    return [
+      '• <b>Center Name:</b> ' + escapeHtml(centre.name),
+      '• <b>Address:</b> ' + escapeHtml(centre.address || 'Bengaluru'),
+      '• <b>Contact Number:</b> ' + contactVal,
+      '• <b>Email Address:</b> ' + emailVal,
+      '• <b>Operating Hours:</b> ' + hoursVal,
+      '• <b>Location Link:</b> ' + mapsHtml
+    ].join('\n');
+  }
 
   /* ── Load Knowledge Base JSON ───────────────────────────── */
   fetch(RCHTConfig.dataUrl)
@@ -213,8 +280,7 @@
     const q = cleanText(query);
     if (!q) return null;
 
-    // Longer keys checked first to avoid substring collision
-    const centreRules = [
+    const aliasToSlug = [
       { id: 'sadashivnagar', keys: ['sadashivnagar', 'sadashivanagar', 'sankey tank', 'palace orchards'] },
       { id: 'kamakshipalya', keys: ['kamakshipalya', 'basaveshwar nagar', 'vinayaka layout'] },
       { id: 'kundalahalli',  keys: ['kundalahalli', 'aecs layout', 'brookefield', 'whitefield'] },
@@ -223,20 +289,52 @@
       { id: 'kalyana-nagar', keys: ['kalyana nagar', 'kalyannagar'] },
       { id: 'vijaynagar',    keys: ['vijaynagar', 'vijayanagar', 'mrcr'] },
       { id: 'nagarbhavi',    keys: ['nagarbhavi', 'nagarabhavi', 'nandagokula'] },
-      { id: 'rbi-layout',    keys: ['rbi layout', 'jp nagar', 'poornaprajna'] },
+      { id: 'rbi-layout',    keys: ['rbi layout', 'rbilayout', 'jp nagar', 'poornaprajna'] },
       { id: 'girinagar',     keys: ['girinagar', 'aksharam', 'raghavendra mutt'] },
-      { id: 'kg-nagar',      keys: ['kg nagar', 'kempegowda nagar', 'keshavashilpa', 'registered office', 'main center'] },
-      { id: 'jayanagar',     keys: ['jayanagar', '4th block'] }
+      { id: 'kg-nagar',      keys: ['kg nagar', 'kgnagar', 'kempegowda nagar', 'keshavashilpa', 'registered office', 'main center'] },
+      { id: 'jayanagar',     keys: ['jayanagar', '4th block'] },
+      { id: 'malleshwaram',  keys: ['malleshwaram', 'malleswaram'] },
+      { id: 'ramamurthy-nagar', keys: ['ramamurthy nagar', 'ramamurthynagar', 'rammurthy'] }
     ];
 
-    for (let i = 0; i < centreRules.length; i++) {
-      const rule = centreRules[i];
+    function findMatchingRecordBySlug(slug) {
+      const liveMatch = liveCentres.find(function (c) {
+        const cid = cleanText(c.id || '');
+        const cname = cleanText(c.name || '');
+        const sClean = cleanText(slug);
+        return cid === sClean || cid.replace(/\s+/g, '') === sClean.replace(/\s+/g, '') || cname.indexOf(sClean) !== -1;
+      });
+      const jsonMatch = faqData.find(function (item) {
+        return item.center_id === slug || item.id === 'center_' + slug;
+      });
+      if (liveMatch && jsonMatch) {
+        return enrichCentreRecord(Object.assign({}, jsonMatch, liveMatch));
+      }
+      if (liveMatch) return enrichCentreRecord(liveMatch);
+      if (jsonMatch) return enrichCentreRecord(jsonMatch);
+      return null;
+    }
+
+    // 1. Direct match against all live Admin DB center names / areas (catches any newly created centers automatically!)
+    for (let i = 0; i < liveCentres.length; i++) {
+      const c = liveCentres[i];
+      const nameClean = cleanText(c.name || '');
+      const areaClean = cleanText(c.area || '');
+      const idWords = cleanText((c.id || '').replace(/-/g, ' '));
+      if ((nameClean && q.indexOf(nameClean) !== -1) ||
+          (areaClean && areaClean.length >= 4 && q.indexOf(areaClean) !== -1) ||
+          (idWords && idWords.length >= 4 && q.indexOf(idWords) !== -1)) {
+        return findMatchingRecordBySlug(c.id || nameClean);
+      }
+    }
+
+    // 2. Fallback alias rules (spelling variants / landmarks)
+    for (let i = 0; i < aliasToSlug.length; i++) {
+      const rule = aliasToSlug[i];
       for (let k = 0; k < rule.keys.length; k++) {
         const key = rule.keys[k];
         if (q.indexOf(key) !== -1) {
-          return faqData.find(function (item) {
-            return item.center_id === rule.id || item.id === 'center_' + rule.id;
-          });
+          return findMatchingRecordBySlug(rule.id);
         }
       }
     }
@@ -329,7 +427,7 @@
       selectedCentre = null;
       return {
         text: isKn ? "ನಮ್ಮ ಬೆಂಗಳೂರಿನ ಶಾಖೆಗಳು:" : "Here are our Bangalore centres:",
-        options: ALL_CENTRES
+        options: getAllCentresList()
       };
     }
 
@@ -337,7 +435,7 @@
     if (/(branches\s*(in\s*bangalore)?|all\s*(bangalore\s*)?(centres|centers)|list\s*(all\s*)?(centres|centers)|show\s*(all\s*)?(centres|centers)|bangalore\s*(centres|centers)|where\s*are\s*your\s*(centres|centers))/i.test(userText) || /ಎಲ್ಲಾ\s*ಶಾಖೆಗಳು|ಶಾಖೆಗಳು/i.test(userText)) {
       return {
         text: isKn ? "ನಮ್ಮ ಬೆಂಗಳೂರಿನ ಶಾಖೆಗಳು:" : "Here are our Bangalore centres:",
-        options: ALL_CENTRES
+        options: getAllCentresList()
       };
     }
 
@@ -429,16 +527,21 @@
         };
       }
 
-      // Default Basic Selection Response (Requirement 1 & 4: Answer only basic details)
-      const mapsHtml = '<a href="' + selectedCentre.maps_url + '" target="_blank" rel=\"noopener noreferrer\" class=\"rcht-blue-link\">View Location</a>';
+      // Default Full Centre Details Response (Name, Address, Clickable Phone, Clickable Email, Operating Hours, Google Maps Link)
       return {
-        text: "• <b>Centre:</b> " + selectedCentre.name + "\n• <b>Location:</b> " + selectedCentre.address + "\n• <b>Maps:</b> " + mapsHtml,
-        options: ['Change Centre', 'Yes, Enquire']
+        text: formatCentreDetailsText(selectedCentre),
+        options: ['Programs', 'Change Centre', 'Yes, Enquire']
       };
     }
 
     // 6. Follow-up Questions when a Centre is ALREADY Selected (Requirement 2 & 5)
     if (selectedCentre) {
+      if (/\b(detail|details|info|information|about\s*(this|the)?\s*(centre|center|branch)|all\s*details|full\s*details)\b/i.test(userText)) {
+        return {
+          text: formatCentreDetailsText(selectedCentre),
+          options: ['Programs', 'Change Centre', 'Yes, Enquire']
+        };
+      }
       // a) Contact Number
       if (/\b(contact|phone|number|mobile|call|telephone)\b/i.test(userText) || /ದೂರವಾಣಿ|ಸಂಪರ್ಕ\s*ಸಂಖ್ಯೆ|ಫೋನ್/i.test(userText)) {
         if (selectedCentre.phones_html) {

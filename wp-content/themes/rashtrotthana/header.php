@@ -127,7 +127,7 @@ body {
         url('<?php echo esc_url( get_template_directory_uri() . '/assets/images/hero-flow/hero-ambient-bg.jpg?v=' . filemtime( get_template_directory() . '/assets/images/hero-flow/hero-ambient-bg.jpg' ) ); ?>') !important;
     background-size: cover !important;
     background-position: center top !important;
-    background-attachment: fixed !important;
+    background-attachment: scroll !important;
 }
 body::before {
     background-color: #f7f5ee !important;

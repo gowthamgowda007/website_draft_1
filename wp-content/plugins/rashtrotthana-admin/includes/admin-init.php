@@ -15,6 +15,26 @@ require_once __DIR__ . '/ajax-handlers.php';
 require_once RADM_PLUGIN_DIR . 'shortcodes/form-group.php';
 require_once RADM_PLUGIN_DIR . 'shortcodes/ongoing-events.php';
 
+// ── Register Announcements Custom Post Type ─────────────────────────────────
+function radm_register_announcement_cpt(): void {
+    if ( post_type_exists( 'rs_announcement' ) ) {
+        return;
+    }
+    register_post_type( 'rs_announcement', [
+        'labels' => [
+            'name'          => 'Announcements',
+            'singular_name' => 'Announcement',
+        ],
+        'public'              => false,
+        'show_ui'             => false,
+        'show_in_menu'        => false,
+        'exclude_from_search' => true,
+        'publicly_queryable'  => false,
+        'supports'            => [ 'title', 'editor', 'thumbnail' ],
+    ] );
+}
+add_action( 'init', 'radm_register_announcement_cpt', 5 );
+
 // ── Roles Initialization ───────────────────────────────────────────────────────
 function radm_create_roles(): void {
     // Admin Role (Can manage content and registrations, but NOT options/roles)
@@ -57,6 +77,7 @@ function radm_create_roles(): void {
                     'read'         => true,
                     'upload_files' => (
                         in_array( 'gallery', $modules, true )
+                        || in_array( 'announcements', $modules, true )
                         || in_array( 'pages', $modules, true )
                         || in_array( 'centers', $modules, true )
                         || in_array( 'news', $modules, true )
@@ -94,6 +115,7 @@ function radm_get_page_module_map(): array {
         'radm-dashboard'     => 'dashboard',
         'radm-registrations' => 'registrations',
         'radm-gallery'       => 'gallery',
+        'radm-announcements' => 'announcements',
         'radm-form-groups'   => 'form-groups',
         'radm-whatsapp'      => 'whatsapp',
         'radm-centers'       => 'centers',
@@ -116,14 +138,15 @@ function radm_register_menu(): void {
 
     $all_pages = [
         [ 'radm-dashboard',     'Dashboard',                'dashboard',     'radm_page_dashboard'     ],
-        [ 'radm-registrations', 'Registrations',            'registrations', 'radm_page_registrations' ],
-        [ 'radm-gallery',       'Gallery',                  'gallery',       'radm_page_gallery'       ],
-        [ 'radm-form-groups',   'Form Groups',              'form-groups',   'radm_page_form_groups'   ],
-        [ 'radm-whatsapp',      'WhatsApp (WATI)',          'whatsapp',      'radm_page_whatsapp'      ],
-        [ 'radm-roles',         'Roles & Responsibilities', 'roles',         'radm_page_roles'         ],
         [ 'radm-centers',       'Centers',                  'centers',       'radm_page_centers'       ],
-        [ 'radm-pages',         'Content Pages',            'pages',         'radm_page_pages'         ],
+        [ 'radm-registrations', 'Registrations',            'registrations', 'radm_page_registrations' ],
+        [ 'radm-form-groups',   'Form Groups',              'form-groups',   'radm_page_form_groups'   ],
+        [ 'radm-gallery',       'Gallery',                  'gallery',       'radm_page_gallery'       ],
+        [ 'radm-announcements', 'Announcements',            'announcements', 'radm_page_announcements' ],
         [ 'radm-news',          'News & Updates',           'news',          'radm_page_news'          ],
+        [ 'radm-whatsapp',      'WhatsApp (WATI)',          'whatsapp',      'radm_page_whatsapp'      ],
+        [ 'radm-pages',         'Content Pages',            'pages',         'radm_page_pages'         ],
+        [ 'radm-roles',         'Roles & Responsibilities', 'roles',         'radm_page_roles'         ],
         [ 'radm-settings',      'Settings',                 'settings',      'radm_page_settings'      ],
     ];
 
@@ -334,6 +357,7 @@ function radm_page_centers():       void { radm_require_module_access( 'centers'
 function radm_page_pages():         void { radm_require_module_access( 'pages' );         require RADM_PLUGIN_DIR . 'pages/pages.php';         }
 function radm_page_news():          void { radm_require_module_access( 'news' ); $radm_standalone_section = 'news'; require RADM_PLUGIN_DIR . 'pages/pages.php'; }
 function radm_page_gallery():       void { radm_require_module_access( 'gallery' );       require RADM_PLUGIN_DIR . 'pages/gallery.php';       }
+function radm_page_announcements(): void { radm_require_module_access( 'announcements' ); require RADM_PLUGIN_DIR . 'pages/announcements.php'; }
 function radm_page_form_groups():   void { radm_require_module_access( 'form-groups' );   require RADM_PLUGIN_DIR . 'pages/form-groups.php';   }
 function radm_page_whatsapp():      void { radm_require_module_access( 'whatsapp' );      require RADM_PLUGIN_DIR . 'pages/whatsapp.php';      }
 function radm_page_roles():         void { radm_require_module_access( 'roles' );         require RADM_PLUGIN_DIR . 'pages/roles.php';         }

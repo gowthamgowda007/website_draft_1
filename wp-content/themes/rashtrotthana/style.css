@@ -5484,6 +5484,7 @@ body.rs-center-modal-open {
     flex-direction: column;
     justify-content: space-between;
     gap: 6px;
+    min-width: 0;
 }
 
 .rs-directory-card-header {
@@ -5513,10 +5514,15 @@ body.rs-center-modal-open {
 
 .rs-directory-timing {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     gap: 5px;
     color: #6D5B50;
-    font: 500 0.74rem 'Poppins', sans-serif;
+    font: 500 0.74rem/1.35 'Poppins', sans-serif;
+    min-width: 0;
+}
+
+.rs-directory-timing span {
+    overflow-wrap: anywhere;
 }
 
 .rs-directory-timing svg {
@@ -5552,12 +5558,14 @@ body.rs-center-modal-open {
 
 .rs-directory-card-footer {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
-    margin-top: 2px;
+    gap: 8px 10px;
+    margin-top: auto;
     padding-top: 8px;
     border-top: 1px solid rgba(64, 78, 59, 0.08);
+    min-width: 0;
 }
 
 .rs-directory-phone-link {
@@ -5565,13 +5573,18 @@ body.rs-center-modal-open {
     align-items: center;
     gap: 4px;
     color: #6E5A4E;
-    font: 600 0.74rem 'Poppins', sans-serif;
+    font: 600 0.74rem/1.3 'Poppins', sans-serif;
     text-decoration: none;
     transition: color 180ms ease;
+    min-width: 0;
+    max-width: 100%;
+    flex: 1 1 auto;
+    word-break: break-word;
 }
 
 .rs-directory-phone-link svg {
     color: #7B9669;
+    flex-shrink: 0;
 }
 
 .rs-directory-phone-link:hover {
@@ -5592,6 +5605,8 @@ body.rs-center-modal-open {
     box-shadow: 0 6px 16px rgba(123, 150, 105, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.4);
     transition: transform 200ms ease, box-shadow 200ms ease, filter 200ms ease;
     white-space: nowrap;
+    flex-shrink: 0;
+    margin-left: auto;
 }
 
 .rs-center-details:hover {
@@ -6066,8 +6081,10 @@ body.rs-center-modal-open {
     z-index: 2;
     width: min(1140px, 94vw);
     max-width: 1140px;
-    max-height: calc(100vh - 40px);
+    max-height: calc(100dvh - 40px);
     overflow-y: auto;
+    overflow-x: hidden;
+    overscroll-behavior: contain;
     scrollbar-width: thin;
     scrollbar-color: rgba(64, 78, 59, 0.35) transparent;
     transform: none !important;
@@ -6502,7 +6519,7 @@ body.rs-center-modal-open {
 
 .rs-yoga-programs-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(310px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
     gap: 16px;
     margin-top: 14px;
 }
@@ -6517,11 +6534,12 @@ body.rs-center-modal-open {
     flex-direction: column;
     gap: 12px;
     box-shadow: 0 4px 14px rgba(64, 78, 59, 0.05);
+    min-width: 0;
 }
 
 .rs-yoga-program-head {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     justify-content: space-between;
     gap: 10px;
 }
@@ -6530,6 +6548,9 @@ body.rs-center-modal-open {
     margin: 0;
     color: #1d5631;
     font: 700 1rem/1.3 'Poppins', sans-serif;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    word-break: break-word;
 }
 
 .rs-yoga-batch-list {
@@ -6539,38 +6560,136 @@ body.rs-center-modal-open {
 }
 
 .rs-yoga-batch-row {
-    display: grid;
-    grid-template-columns: minmax(76px, auto) auto 1fr;
-    align-items: center;
-    gap: 8px 10px;
-    padding: 9px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 10px 12px;
     background: #F8FAF6;
     border: 1px solid rgba(29, 86, 49, 0.12);
     border-radius: 10px;
     font: 500 0.8rem/1.35 'Poppins', sans-serif;
+    min-width: 0;
+}
+
+.rs-yoga-batch-extra[hidden] {
+    display: none !important;
+}
+
+.rs-yoga-batch-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.rs-yoga-batch-common-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px 12px;
+}
+
+.rs-yoga-batch-left {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 8px;
+    min-width: 0;
 }
 
 .rs-yoga-batch-name {
     font-weight: 700;
     color: #1e2620;
+    overflow-wrap: anywhere;
 }
 
 .rs-yoga-batch-days {
     display: inline-block;
-    padding: 2px 8px;
+    padding: 3px 10px;
     border-radius: 999px;
     background: #e8f1e4;
     color: #1d5631;
-    font-size: 0.72rem;
+    font-size: 0.74rem;
     font-weight: 600;
+    line-height: 1.3;
+    white-space: normal;
+    overflow-wrap: anywhere;
+}
+
+.rs-yoga-day-slots-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.rs-yoga-day-slot-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px 10px;
+    padding-bottom: 5px;
+    border-bottom: 1px dashed rgba(29, 86, 49, 0.14);
+}
+
+.rs-yoga-day-slot-line:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+}
+
+.rs-yoga-batch-time-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 4px 6px;
+    margin-left: auto;
+    min-width: 0;
+}
+
+.rs-yoga-batch-time-pill,
+.rs-yoga-batch-time {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 9px;
+    border-radius: 6px;
+    background: #ffffff;
+    border: 1px solid rgba(64, 78, 59, 0.14);
+    font-weight: 600;
+    font-size: 0.78rem;
+    line-height: 1.3;
+    color: #404E3B;
     white-space: nowrap;
 }
 
-.rs-yoga-batch-time {
-    justify-self: end;
-    font-weight: 600;
-    color: #404E3B;
-    white-space: nowrap;
+.rs-yoga-batches-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    align-self: flex-start;
+    padding: 6px 14px;
+    border-radius: 999px;
+    border: 1.5px solid rgba(29, 86, 49, 0.28);
+    background: #f2f7f0;
+    color: #1d5631;
+    font: 600 0.78rem 'Poppins', sans-serif;
+    cursor: pointer;
+    transition: background 180ms ease, border-color 180ms ease;
+}
+
+.rs-yoga-batches-toggle:hover {
+    background: #e4efe0;
+    border-color: rgba(29, 86, 49, 0.5);
+}
+
+.rs-yoga-batches-toggle svg {
+    transition: transform 200ms ease;
+}
+
+.rs-yoga-batches-toggle[aria-expanded="true"] svg {
+    transform: rotate(180deg);
 }
 
 @media (max-width: 600px) {
@@ -6578,13 +6697,19 @@ body.rs-center-modal-open {
         grid-template-columns: 1fr;
     }
 
-    .rs-yoga-batch-row {
-        grid-template-columns: 1fr auto;
+    .rs-yoga-program-card {
+        padding: 14px;
     }
 
+    .rs-yoga-batch-time-group {
+        margin-left: 0;
+        justify-content: flex-start;
+    }
+
+    .rs-yoga-batch-time-pill,
     .rs-yoga-batch-time {
-        grid-column: 1 / -1;
-        justify-self: start;
+        white-space: normal;
+        overflow-wrap: anywhere;
     }
 }
 
