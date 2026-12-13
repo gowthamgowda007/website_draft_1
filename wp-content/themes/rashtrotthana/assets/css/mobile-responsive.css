@@ -1,0 +1,2553 @@
+/* ==========================================================================
+   Rashtrotthana Yoga — Unified Mobile & Tablet Responsive System
+   STRICTLY scoped inside @media (max-width: 992px) and narrower breakpoints.
+   Desktop (>= 993px) is completely untouched.
+   ========================================================================== */
+
+@media (max-width: 992px) {
+  /* ------------------------------------------------------------------------
+     1. GLOBAL BASE, CONTAINERS, TYPOGRAPHY & CONSISTENT MOBILE BUTTON SCALE
+     ------------------------------------------------------------------------ */
+  html,
+  body {
+    max-width: 100%;
+    overflow-x: clip !important;
+  }
+
+  html body.custom-background,
+  html body.home,
+  html body {
+    background-attachment: scroll !important;
+    background-position: center top !important;
+  }
+
+  html body main,
+  html body .site-main {
+    overflow-x: clip !important;
+  }
+
+  /* Header & Hamburger Drawer */
+  html body .rs-site-header {
+    padding: 8px 8px 0 !important;
+  }
+
+  html body .rs-navbar {
+    width: 100% !important;
+    max-width: 100% !important;
+    border-radius: 16px !important;
+    padding: 0 !important;
+  }
+
+  html body .rs-navbar-inner {
+    height: auto !important;
+    min-height: 54px !important;
+    padding: 6px 12px !important;
+    gap: 8px !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+  }
+
+  html body .rs-brand {
+    min-width: 0 !important;
+    gap: 8px !important;
+    flex: 1 1 auto !important;
+  }
+
+  html body .rs-brand img {
+    height: 36px !important;
+    width: auto !important;
+    flex-shrink: 0 !important;
+  }
+
+  html body .rs-brand-name {
+    font-size: 0.92rem !important;
+    line-height: 1.15 !important;
+    white-space: normal !important;
+  }
+
+  html body .rs-brand-tag {
+    font-size: 0.64rem !important;
+    line-height: 1.2 !important;
+  }
+
+  html body .rs-menu-toggle {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: 40px !important;
+    height: 40px !important;
+    min-width: 40px !important;
+    min-height: 40px !important;
+    padding: 0 !important;
+    border-radius: 12px !important;
+    flex-shrink: 0 !important;
+  }
+
+  html body .rs-navigation {
+    position: absolute !important;
+    top: calc(100% + 8px) !important;
+    left: 0 !important;
+    right: 0 !important;
+    width: 100% !important;
+    max-height: calc(100dvh - 82px) !important;
+    overflow-y: auto !important;
+    padding: 10px !important;
+    border-radius: 16px !important;
+    background: rgba(246, 250, 245, 0.97) !important;
+    backdrop-filter: blur(18px) !important;
+    -webkit-backdrop-filter: blur(18px) !important;
+    border: 1px solid rgba(25, 114, 120, 0.16) !important;
+    box-shadow: 0 18px 40px rgba(15, 29, 25, 0.16) !important;
+    display: none !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 4px !important;
+    z-index: 1200 !important;
+  }
+
+  html body .rs-navigation.is-open {
+    display: flex !important;
+  }
+
+  html body .rs-navigation .rs-nav-link,
+  html body.home .rs-navigation .rs-nav-link {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    width: 100% !important;
+    min-height: 40px !important;
+    padding: 8px 14px !important;
+    border-radius: 10px !important;
+    font-size: 0.9rem !important;
+    color: #1d2f2b !important;
+    background: transparent !important;
+    border-bottom: none !important;
+  }
+
+  html body .rs-navigation .rs-nav-link.is-active,
+  html body.home .rs-navigation .rs-nav-link.is-active {
+    background: rgba(16, 128, 134, 0.12) !important;
+    color: #0e6f74 !important;
+    font-weight: 700 !important;
+  }
+
+  /* Unified Mobile Glass Canvas Sections */
+  html body .rs-container,
+  html body.home section .rs-container,
+  html body .rs-footer .rs-container {
+    width: calc(100% - 16px) !important;
+    max-width: calc(100% - 16px) !important;
+    margin-left: auto !important;
+    margin-right: auto !important;
+    padding: 1rem 0.78rem !important;
+    border-radius: 18px !important;
+  }
+
+  html body .rs-values,
+  html body .rs-content-section,
+  html body .rs-stats,
+  html body .rs-centers,
+  html body .rs-home-events-section,
+  html body .rs-founder-section,
+  html body .rs-gallery,
+  html body .rs-footer {
+    padding-top: 0.55rem !important;
+    padding-bottom: 0.55rem !important;
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
+
+  /* Section Header Row: Keep title + "View All" side by side cleanly */
+  html body .rs-section-row {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 8px !important;
+    margin-bottom: 0.75rem !important;
+    flex-wrap: nowrap !important;
+  }
+
+  html body .rs-section-row > h2,
+  html body .rs-heading > h2 {
+    margin: 0 !important;
+    font-size: clamp(1.22rem, 4.6vw, 1.5rem) !important;
+    line-height: 1.15 !important;
+  }
+
+  html body .rs-heading {
+    margin-bottom: 0.75rem !important;
+  }
+
+  html body .rs-section-row .rs-outline-link {
+    min-height: 32px !important;
+    height: auto !important;
+    padding: 6px 12px !important;
+    font-size: 0.73rem !important;
+    white-space: nowrap !important;
+    flex-shrink: 0 !important;
+    border-radius: 999px !important;
+  }
+
+  /* Disable touch hover transforms */
+  html body .rs-card-interactive:hover,
+  html body .rs-activity-card:hover,
+  html body .rs-event-item-card:hover,
+  html body .rs-center-card:hover,
+  html body .rs-directory-card:hover,
+  html body .rs-pillar-card:hover,
+  html body .rs-subactivity-card:hover,
+  html body .rs-contact-channel-card:hover,
+  html body .rs-event-album-card:hover,
+  html body .rs-team-card:hover {
+    transform: none !important;
+  }
+
+  /* Tablet First Pass (769px–992px) */
+  html body .rs-center-cards,
+  html body.home .rs-homepage .rs-center-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 12px !important;
+  }
+
+  html body .rs-activities-page .rs-pillars-grid,
+  html body .rs-activities-page .rs-catalog-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 14px !important;
+  }
+
+  html body .rs-centers-layout {
+    grid-template-columns: 1fr !important;
+    gap: 14px !important;
+  }
+
+  html body #rs-centers-top-grid,
+  html body .rs-centers-more-grid,
+  html body #rs-centers-more-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 12px !important;
+  }
+
+  html body .rs-centers-map-col {
+    position: static !important;
+    height: auto !important;
+  }
+
+  html body .rs-centers-map-container {
+    min-height: 0 !important;
+    height: auto !important;
+  }
+
+  html body #rs-leaflet-map.rs-leaflet-map {
+    min-height: 290px !important;
+    height: 290px !important;
+  }
+
+  html body .rs-contact-channels-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 12px !important;
+  }
+
+  html body .rs-contact-split-grid,
+  html body .rs-background-grid,
+  html body .rs-history-grid {
+    grid-template-columns: 1fr !important;
+    gap: 16px !important;
+  }
+
+  html body .rs-team-grid,
+  html body .rs-event-albums-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 12px !important;
+  }
+}
+
+/* ==========================================================================
+   MOBILE VIEWPORT (<= 768px): COHESIVE 2xN & 3xN SYSTEM ACROSS ALL 7 PAGES
+   ========================================================================== */
+@media (max-width: 768px) {
+  /* ------------------------------------------------------------------------
+     A. UNIFIED MOBILE COMPONENT SCALE
+     ------------------------------------------------------------------------ */
+  html body .rs-container,
+  html body.home section .rs-container,
+  html body .rs-footer .rs-container {
+    width: calc(100% - 14px) !important;
+    max-width: calc(100% - 14px) !important;
+    padding: 0.9rem 0.72rem !important;
+    border-radius: 16px !important;
+  }
+
+  html body .rs-btn,
+  html body .rs-btn-primary,
+  html body .rs-btn-secondary,
+  html body .rs-submit-btn,
+  html body .rs-btn-submit,
+  html body .rs-center-modal-cta,
+  html body .rs-modal-reg-btn,
+  html body .rs-act-modal-submit {
+    min-height: 40px !important;
+    padding: 8px 14px !important;
+    font-size: 0.82rem !important;
+    line-height: 1.2 !important;
+    border-radius: 999px !important;
+  }
+
+  /* Compact 2xN Card Buttons */
+  html body .rs-center-button,
+  html body .rs-directory-card-btn,
+  html body .rs-subact-reg-btn,
+  html body .rs-event-actions .rs-view-details-btn,
+  html body .rs-event-actions .rs-register-btn {
+    min-height: 32px !important;
+    height: 32px !important;
+    padding: 0 10px !important;
+    font-size: 0.72rem !important;
+    line-height: 1 !important;
+    border-radius: 999px !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    white-space: nowrap !important;
+  }
+
+  /* Consistent Controls */
+  html body .rs-search-input,
+  html body .rs-filter-select,
+  html body .rs-filter-input,
+  html body .rs-events-filter-select,
+  html body .rs-contact-field input,
+  html body .rs-contact-field select {
+    min-height: 38px !important;
+    height: 38px !important;
+    font-size: 0.8rem !important;
+    border-radius: 10px !important;
+  }
+
+  /* Inner Page Header Banners */
+  html body .rs-inner-hero,
+  html body .rs-about-header-section,
+  html body .rs-activities-hero,
+  html body .rs-centers-header-section,
+  html body .rs-events-header-section,
+  html body .rs-gallery-header-section,
+  html body .rs-contact-header-section {
+    padding: 0.7rem 0 0.45rem !important;
+  }
+
+  html body .rs-about-title-block,
+  html body .rs-centers-title-block,
+  html body .rs-contact-title-block {
+    margin-bottom: 0.85rem !important;
+  }
+
+  html body .rs-about-page-title,
+  html body .rs-activities-title,
+  html body .rs-centers-main-title,
+  html body .rs-events-page-title,
+  html body .rs-gallery-page-title,
+  html body .rs-contact-page-title,
+  html body .rs-inner-hero h1 {
+    font-size: clamp(1.38rem, 5.4vw, 1.75rem) !important;
+    line-height: 1.15 !important;
+    margin-bottom: 0.35rem !important;
+  }
+
+  html body .rs-about-page-subtitle,
+  html body .rs-activities-desc,
+  html body .rs-centers-main-subtitle,
+  html body .rs-events-section-desc,
+  html body .rs-contact-page-subtitle,
+  html body .rs-inner-hero p {
+    font-size: 0.82rem !important;
+    line-height: 1.46 !important;
+  }
+
+  /* Greeting Overlay Modal */
+  html body .rs-greeting-overlay {
+    padding: 16px !important;
+  }
+
+  html body .rs-greeting-card {
+    width: min(320px, 100%) !important;
+    padding: 1.5rem 1.25rem !important;
+    border-radius: 22px !important;
+  }
+
+  /* ------------------------------------------------------------------------
+     B. HOMEPAGE: FIXED GRIDS, SMOOTH CAROUSEL, REDESIGNED CENTERS & BUTTONS
+     ------------------------------------------------------------------------ */
+  /* B1. Hero */
+  html body.home .rs-hero {
+    padding: 0.45rem 0 0.5rem !important;
+    min-height: auto !important;
+  }
+
+  html body.home .rs-hero-inner {
+    grid-template-columns: 1fr !important;
+    gap: 0.85rem !important;
+    padding: 0.9rem 0.85rem !important;
+    text-align: left !important;
+  }
+
+  html body.home .rs-hero-eyebrow {
+    font-size: 0.68rem !important;
+    margin-bottom: 0.35rem !important;
+  }
+
+  html body.home .rs-hero-content {
+    background: transparent !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+  }
+
+  html body.home .rs-hero-title {
+    font-size: clamp(1.42rem, 5.7vw, 1.82rem) !important;
+    line-height: 1.14 !important;
+    margin-bottom: 0.4rem !important;
+  }
+
+  html body.home .rs-hero-description {
+    font-size: 0.82rem !important;
+    line-height: 1.45 !important;
+    margin-bottom: 0.72rem !important;
+  }
+
+  html body.home .rs-hero-action-row {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    width: 100% !important;
+    margin-top: 0.45rem !important;
+  }
+
+  html body.home .rs-hero-actions {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    justify-content: flex-start !important;
+    gap: 10px !important;
+    width: 100% !important;
+  }
+
+  html body.home .rs-hero-actions .rs-btn {
+    width: auto !important;
+    min-width: 0 !important;
+    flex: 0 1 auto !important;
+    min-height: 34px !important;
+    height: 34px !important;
+    padding: 0 14px !important;
+    font-size: 0.74rem !important;
+    line-height: 1 !important;
+    justify-content: center !important;
+    margin: 0 !important;
+    white-space: nowrap !important;
+    box-sizing: border-box !important;
+  }
+
+  html body.home .rs-hero-visual,
+  html body.home .rs-hero-image-frame,
+  html body.home .rs-hero-slide {
+    width: 100% !important;
+    height: 196px !important;
+    min-height: 196px !important;
+    max-height: 196px !important;
+    border-radius: 14px !important;
+    overflow: hidden !important;
+  }
+
+  html body.home .rs-hero-slide img {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+    object-position: center !important;
+    display: block !important;
+  }
+
+  html body.home .rs-asana-float-hero {
+    bottom: 8px !important;
+    left: 8px !important;
+    padding: 4px 10px !important;
+    font-size: 0.66rem !important;
+  }
+
+  html body.home .rs-hero-slide-dots {
+    bottom: 8px !important;
+    right: 8px !important;
+    left: auto !important;
+    transform: none !important;
+    gap: 5px !important;
+  }
+
+  html body.home .rs-hero-slide-dot {
+    width: 7px !important;
+    height: 7px !important;
+    padding: 0 !important;
+  }
+
+  /* B2. Values Section (REAL class: .rs-value-grid): 2xN Bento Grid */
+  html body.home .rs-value-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+  }
+
+  html body.home .rs-value-card {
+    padding: 0.78rem 0.7rem !important;
+    border-radius: 14px !important;
+    min-height: auto !important;
+  }
+
+  html body.home .rs-value-card:last-child:nth-child(odd) {
+    grid-column: 1 / -1 !important;
+  }
+
+  html body.home .rs-value-card h3 {
+    font-size: 0.88rem !important;
+    line-height: 1.2 !important;
+    margin-bottom: 0.25rem !important;
+  }
+
+  html body.home .rs-value-card p {
+    font-size: 0.75rem !important;
+    line-height: 1.4 !important;
+    margin: 0 !important;
+  }
+
+  /* B3. Homepage "Our Activities" Carousel: Zero Scroll-Snap Stutter! */
+  html body.home .rs-activity-grid {
+    gap: 10px !important;
+    padding: 4px 2px 10px !important;
+    scroll-snap-type: none !important;
+    scroll-behavior: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    overscroll-behavior-x: contain !important;
+    will-change: scroll-position;
+  }
+
+  html body.home .rs-homepage .rs-activity-grid > .rs-activity-card {
+    flex: 0 0 calc(48% - 5px) !important;
+    min-width: 156px !important;
+    max-width: 192px !important;
+    height: auto !important;
+    min-height: 0 !important;
+    aspect-ratio: auto !important;
+    padding: 0 !important;
+    border-radius: 14px !important;
+    overflow: hidden !important;
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+
+  html body.home .rs-homepage .rs-activity-card a {
+    display: flex !important;
+    flex-direction: column !important;
+    height: 100% !important;
+  }
+
+  html body.home .rs-homepage .rs-activity-card-media {
+    width: 100% !important;
+    height: 104px !important;
+    min-height: 104px !important;
+    max-height: 104px !important;
+    overflow: hidden !important;
+    flex-shrink: 0 !important;
+  }
+
+  html body.home .rs-homepage .rs-activity-card-media img,
+  html body.home .rs-homepage .rs-activity-card img {
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 100% !important;
+    max-height: none !important;
+    object-fit: cover !important;
+    object-position: center !important;
+    display: block !important;
+    margin: 0 !important;
+    border-radius: 0 !important;
+  }
+
+  html body.home .rs-homepage .rs-activity-card-body {
+    padding: 0.65rem 0.62rem 0.75rem !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: flex-start !important;
+    text-align: left !important;
+    flex: 1 1 auto !important;
+  }
+
+  html body.home .rs-homepage .rs-activity-card-body h3,
+  html body.home .rs-homepage .rs-activity-card h3 {
+    font-size: 0.83rem !important;
+    line-height: 1.24 !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    white-space: normal !important;
+    text-align: left !important;
+    justify-content: flex-start !important;
+    margin: 0 0 0.28rem !important;
+    display: -webkit-box !important;
+    -webkit-line-clamp: 2 !important;
+    -webkit-box-orient: vertical !important;
+    overflow: hidden !important;
+  }
+
+  html body.home .rs-homepage .rs-activity-card-body p,
+  html body.home .rs-homepage .rs-activity-card p {
+    font-size: 0.72rem !important;
+    line-height: 1.38 !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    text-align: left !important;
+    display: -webkit-box !important;
+    -webkit-line-clamp: 3 !important;
+    -webkit-box-orient: vertical !important;
+    overflow: hidden !important;
+    margin: 0 !important;
+  }
+
+  /* B4. Impact Stats (REAL classes: .rs-stat-grid, .rs-stat-heading, > div): 3 + 2 Bento */
+  html body.home .rs-stat-grid {
+    display: grid !important;
+    grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+  }
+
+  html body.home .rs-stat-grid > .rs-stat-heading {
+    grid-column: 1 / -1 !important;
+    margin-bottom: 0.25rem !important;
+    text-align: center !important;
+  }
+
+  html body.home .rs-stat-grid > .rs-stat-heading h2 {
+    font-size: clamp(1.22rem, 4.8vw, 1.48rem) !important;
+    margin: 0 0 0.2rem !important;
+  }
+
+  html body.home .rs-stat-grid > .rs-stat-heading p {
+    font-size: 0.78rem !important;
+    margin: 0 !important;
+  }
+
+  html body.home .rs-stat-grid > div:not(.rs-stat-heading) {
+    grid-column: span 2 !important;
+    padding: 0.65rem 0.35rem !important;
+    border-radius: 12px !important;
+    background: rgba(255, 255, 255, 0.58) !important;
+    border: 1px solid rgba(16, 128, 134, 0.14) !important;
+    text-align: center !important;
+  }
+
+  html body.home .rs-stat-grid > div:not(.rs-stat-heading):nth-last-child(-n+2) {
+    grid-column: span 3 !important;
+  }
+
+  html body.home .rs-stat-grid strong.rs-stat-value {
+    display: block !important;
+    font-size: 1.15rem !important;
+    line-height: 1.1 !important;
+    margin-bottom: 0.16rem !important;
+  }
+
+  html body.home .rs-stat-grid > div:not(.rs-stat-heading) span {
+    display: block !important;
+    font-size: 0.66rem !important;
+    line-height: 1.25 !important;
+  }
+
+  /* B5. Find a Center: Search/Nearest Bar + Activity-Style Compact 2x2 Cards */
+  html body.home .rs-centers-top-bar {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 0.65rem !important;
+    margin-bottom: 0.75rem !important;
+  }
+
+  html body.home .rs-centers-heading {
+    font-size: clamp(1.22rem, 4.8vw, 1.48rem) !important;
+    margin: 0.15rem 0 !important;
+  }
+
+  html body.home .rs-centers-subheading {
+    font-size: 0.78rem !important;
+    line-height: 1.4 !important;
+    margin: 0 !important;
+  }
+
+  html body.home .rs-centers-action-col {
+    display: grid !important;
+    grid-template-columns: 1fr auto !important;
+    gap: 8px !important;
+    align-items: center !important;
+    width: 100% !important;
+  }
+
+  html body.home .rs-center-search-box {
+    width: 100% !important;
+    min-width: 0 !important;
+    height: 38px !important;
+  }
+
+  html body.home .rs-center-search-box input {
+    height: 38px !important;
+    min-height: 38px !important;
+    font-size: 0.78rem !important;
+    border-radius: 10px !important;
+  }
+
+  html body.home .rs-btn-nearest-center {
+    height: 38px !important;
+    min-height: 38px !important;
+    padding: 0 11px !important;
+    font-size: 0.72rem !important;
+    border-radius: 10px !important;
+    gap: 5px !important;
+    white-space: nowrap !important;
+  }
+
+  /* Activity-Card Matching Center Cards (Zero Empty Vertical Space!) */
+  html body.home .rs-homepage .rs-center-cards,
+  html body.home .rs-center-cards {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+    align-items: stretch !important;
+  }
+
+  html body.home .rs-homepage .rs-center-card,
+  html body.home .rs-center-card {
+    padding: 0 !important;
+    border-radius: 14px !important;
+    gap: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    height: auto !important;
+    overflow: hidden !important;
+    background: linear-gradient(135deg, rgba(255, 255, 255, 0.72) 0%, rgba(236, 240, 233, 0.45) 100%) !important;
+    border: 1px solid rgba(64, 78, 59, 0.16) !important;
+    box-shadow: 0 8px 20px rgba(64, 78, 59, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
+  }
+
+  html body.home .rs-homepage .rs-center-card-img-wrap,
+  html body.home .rs-center-card-img-wrap {
+    width: 100% !important;
+    height: 104px !important;
+    min-height: 104px !important;
+    max-height: 104px !important;
+    flex: 0 0 104px !important;
+    overflow: hidden !important;
+    border-radius: 0 !important;
+  }
+
+  html body.home .rs-homepage .rs-center-card-img-wrap img,
+  html body.home .rs-center-card-img-wrap img,
+  html body.home .rs-center-card img {
+    width: 100% !important;
+    height: 100% !important;
+    min-height: 100% !important;
+    max-height: none !important;
+    object-fit: cover !important;
+    object-position: center !important;
+    display: block !important;
+    border-radius: 0 !important;
+  }
+
+  html body.home .rs-homepage .rs-center-card-body {
+    padding: 0.62rem 0.6rem 0.68rem !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: flex-start !important;
+    align-items: flex-start !important;
+    gap: 0.48rem !important;
+    flex: 1 1 auto !important;
+  }
+
+  html body.home .rs-homepage .rs-center-card h3 {
+    font-size: 0.84rem !important;
+    line-height: 1.24 !important;
+    height: auto !important;
+    min-height: 2.2em !important;
+    margin: 0 !important;
+    justify-content: flex-start !important;
+    align-items: flex-start !important;
+    text-align: left !important;
+    display: -webkit-box !important;
+    -webkit-line-clamp: 2 !important;
+    -webkit-box-orient: vertical !important;
+    overflow: hidden !important;
+  }
+
+  html body.home .rs-homepage .rs-center-card .rs-center-button {
+    width: 100% !important;
+    min-height: 30px !important;
+    height: 30px !important;
+    padding: 0 10px !important;
+    font-size: 0.72rem !important;
+    margin-top: auto !important;
+    border-radius: 999px !important;
+  }
+
+  /* B6. Homepage Upcoming Events Carousel: Proportionate Footer Badges & Buttons */
+  html body.home .rs-home-events-track,
+  html body.home .rs-event-grid {
+    gap: 10px !important;
+    padding: 4px 2px 10px !important;
+    scroll-snap-type: x proximity !important;
+  }
+
+  html body.home .rs-homepage .rs-event-grid > .rs-event-item-card,
+  html body.home .rs-homepage .rs-event-item-card {
+    flex: 0 0 60vw !important;
+    min-width: 196px !important;
+    max-width: 235px !important;
+    min-height: 0 !important;
+    height: auto !important;
+    padding: 0 !important;
+    border-radius: 14px !important;
+    scroll-snap-align: start !important;
+  }
+
+  html body.home .rs-homepage .rs-event-media {
+    height: 104px !important;
+    min-height: 104px !important;
+    max-height: 104px !important;
+  }
+
+  html body.home .rs-homepage .rs-event-media img {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+    object-position: center !important;
+  }
+
+  html body.home .rs-homepage .rs-event-date-badge {
+    top: 6px !important;
+    left: 6px !important;
+    min-width: 36px !important;
+    padding: 2px 6px !important;
+    border-radius: 8px !important;
+  }
+
+  html body.home .rs-homepage .rs-event-date-badge strong {
+    font-size: 0.84rem !important;
+  }
+
+  html body.home .rs-homepage .rs-event-date-badge span {
+    font-size: 0.54rem !important;
+  }
+
+  html body.home .rs-homepage .rs-event-category-pill {
+    top: 6px !important;
+    right: 6px !important;
+    padding: 2px 7px !important;
+    font-size: 0.58rem !important;
+  }
+
+  html body.home .rs-homepage .rs-event-body {
+    padding: 0.6rem 0.62rem 0.68rem !important;
+  }
+
+  html body.home .rs-homepage .rs-event-meta-list {
+    height: auto !important;
+    min-height: 0 !important;
+    gap: 2px !important;
+    margin-bottom: 0.28rem !important;
+  }
+
+  html body.home .rs-homepage .rs-event-meta-item {
+    font-size: 0.68rem !important;
+    gap: 4px !important;
+  }
+
+  html body.home .rs-homepage .rs-event-meta-item svg {
+    width: 12px !important;
+    height: 12px !important;
+  }
+
+  html body.home .rs-homepage .rs-event-item-card h3 {
+    font-size: 0.83rem !important;
+    line-height: 1.24 !important;
+    height: auto !important;
+    min-height: 2.35em !important;
+    margin-bottom: 0.24rem !important;
+    -webkit-line-clamp: 2 !important;
+  }
+
+  html body.home .rs-homepage .rs-event-item-card .rs-event-desc {
+    font-size: 0.71rem !important;
+    line-height: 1.35 !important;
+    -webkit-line-clamp: 2 !important;
+    margin-bottom: 0.42rem !important;
+    height: auto !important;
+    min-height: 0 !important;
+  }
+
+  /* Compact Footer Badge & Register Button Matched to Mobile Event Card Size */
+  html body.home .rs-homepage .rs-event-footer {
+    min-height: 0 !important;
+    gap: 6px !important;
+    padding-top: 0.42rem !important;
+    margin-top: auto !important;
+    align-items: center !important;
+  }
+
+  html body.home .rs-homepage .rs-event-footer .rs-event-mode-badge {
+    font-size: 0.62rem !important;
+    padding: 3px 7px !important;
+    max-width: 82px !important;
+    border-radius: 6px !important;
+  }
+
+  html body.home .rs-homepage .rs-event-footer .rs-register-btn,
+  html body.home .rs-homepage .rs-event-footer .rs-card-closed-pill,
+  html body.home .rs-homepage .rs-event-footer .rs-view-details-btn {
+    width: auto !important;
+    min-width: 0 !important;
+    max-width: 108px !important;
+    flex: 1 1 auto !important;
+    height: 28px !important;
+    min-height: 28px !important;
+    padding: 0 9px !important;
+    font-size: 0.68rem !important;
+    border-radius: 999px !important;
+    line-height: 1 !important;
+    gap: 4px !important;
+  }
+
+  /* B7. Founder Section (REAL class: .rs-founder-portrait-wrap & .rs-founder-quote-card) */
+  html body.home .rs-founder-grid {
+    grid-template-columns: 1fr !important;
+    gap: 0.85rem !important;
+  }
+
+  html body.home .rs-founder-portrait-wrap {
+    max-width: 210px !important;
+    margin: 0 auto !important;
+    border-radius: 16px !important;
+    overflow: hidden !important;
+  }
+
+  html body.home .rs-founder-portrait-wrap img {
+    width: 100% !important;
+    height: auto !important;
+    aspect-ratio: 4 / 4.3 !important;
+    border-radius: 16px !important;
+    object-fit: cover !important;
+    object-position: top center !important;
+    display: block !important;
+  }
+
+  html body.home .rs-founder-content h2 {
+    font-size: clamp(1.22rem, 4.8vw, 1.48rem) !important;
+    margin-bottom: 0.4rem !important;
+  }
+
+  html body.home .rs-founder-content p {
+    font-size: 0.8rem !important;
+    line-height: 1.48 !important;
+  }
+
+  html body.home .rs-founder-quote-card {
+    padding: 0.72rem 0.85rem !important;
+    font-size: 0.78rem !important;
+    border-radius: 12px !important;
+  }
+
+  /* B8. Moments of Inspiration Gallery Carousel: Smooth Auto-Scroll Strip */
+  html body.home .rs-gallery-grid {
+    gap: 8px !important;
+    padding: 4px 2px 8px !important;
+    scroll-snap-type: none !important;
+    scroll-behavior: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+  }
+
+  html body.home .rs-gallery-item {
+    flex: 0 0 33vw !important;
+    min-width: 114px !important;
+    max-width: 148px !important;
+    aspect-ratio: 4 / 3 !important;
+    height: auto !important;
+    border-radius: 12px !important;
+    overflow: hidden !important;
+  }
+
+  html body.home .rs-gallery-item img {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+    object-position: center !important;
+    display: block !important;
+  }
+
+  /* ------------------------------------------------------------------------
+     C. ABOUT US PAGE (VERTICAL STACKED STAT CARDS + CLEAN SINGLE-COL TIMELINE)
+     ------------------------------------------------------------------------ */
+  html body .rs-about-stats-bar {
+    display: grid !important;
+    grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+    margin-top: 0.75rem !important;
+    margin-bottom: 1rem !important;
+  }
+
+  html body .rs-about-stat-pill {
+    grid-column: span 2 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    text-align: center !important;
+    gap: 3px !important;
+    padding: 10px 6px !important;
+    border-radius: 14px !important;
+    background: rgba(255, 255, 255, 0.86) !important;
+    border: 1px solid rgba(64, 78, 59, 0.14) !important;
+    box-shadow: 0 6px 16px rgba(64, 78, 59, 0.06) !important;
+    white-space: normal !important;
+    min-width: 0 !important;
+    overflow: hidden !important;
+    flex-shrink: 1 !important;
+  }
+
+  html body .rs-about-stat-pill:nth-last-child(-n+2) {
+    grid-column: span 3 !important;
+  }
+
+  html body .rs-about-stat-pill strong {
+    display: block !important;
+    font-size: 1.08rem !important;
+    line-height: 1.15 !important;
+    margin: 0 !important;
+  }
+
+  html body .rs-about-stat-pill span {
+    display: block !important;
+    font-size: 0.66rem !important;
+    line-height: 1.24 !important;
+    white-space: normal !important;
+    text-align: center !important;
+    overflow-wrap: anywhere !important;
+  }
+
+  html body .rs-about-section {
+    padding: 0.5rem 0 !important;
+  }
+
+  html body .rs-overview-image {
+    max-width: 190px !important;
+    margin: 0 auto !important;
+  }
+
+  html body .rs-overview-image img {
+    width: 100% !important;
+    height: auto !important;
+    aspect-ratio: 1 / 1 !important;
+    object-fit: cover !important;
+  }
+
+  html body .rs-motto-card {
+    padding: 0.8rem 0.9rem !important;
+    border-radius: 14px !important;
+  }
+
+  /* Historical Evolution: Clean Single-Column Vertical Timeline (Zero Overlap!) */
+  html body .rs-history-timeline-list {
+    display: flex !important;
+    flex-direction: column !important;
+    position: relative !important;
+    padding-left: 22px !important;
+    gap: 10px !important;
+  }
+
+  html body .rs-history-timeline-list::before {
+    left: 6px !important;
+    top: 12px !important;
+    bottom: 12px !important;
+    width: 2px !important;
+  }
+
+  html body .rs-history-step-card {
+    padding: 0.78rem 0.88rem !important;
+    border-radius: 14px !important;
+    min-width: 0 !important;
+  }
+
+  html body .rs-history-step-card::before {
+    left: -22px !important;
+    top: 14px !important;
+    width: 12px !important;
+    height: 12px !important;
+    border-width: 2.5px !important;
+  }
+
+  html body .rs-history-step-card h4 {
+    font-size: 0.92rem !important;
+    line-height: 1.25 !important;
+    margin: 0 0 0.25rem !important;
+  }
+
+  html body .rs-history-step-card p {
+    font-size: 0.78rem !important;
+    line-height: 1.48 !important;
+    margin: 0 !important;
+  }
+
+  html body .rs-history-slideshow {
+    height: 190px !important;
+    min-height: 190px !important;
+    border-radius: 14px !important;
+    overflow: hidden !important;
+  }
+
+  html body .rs-history-slideshow img {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+  }
+
+  html body .rs-team-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+
+  html body .rs-team-card {
+    padding: 0.72rem 0.62rem !important;
+    border-radius: 14px !important;
+    text-align: center !important;
+  }
+
+  html body .rs-team-card img {
+    width: 68px !important;
+    height: 68px !important;
+    border-radius: 50% !important;
+    object-fit: cover !important;
+    object-position: top center !important;
+    margin: 0 auto 0.45rem !important;
+  }
+
+  html body .rs-team-card h3 {
+    font-size: 0.82rem !important;
+    line-height: 1.2 !important;
+    margin-bottom: 0.2rem !important;
+  }
+
+  html body .rs-team-card p,
+  html body .rs-team-role {
+    font-size: 0.7rem !important;
+    line-height: 1.32 !important;
+  }
+
+  /* ------------------------------------------------------------------------
+     D. ACTIVITIES PAGE: NO RIGHT-EDGE CLIPPED PILLS + 2xN PILLAR & FILTER GRID
+     ------------------------------------------------------------------------ */
+  html body .rs-activities-page .rs-pillars-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+
+  html body .rs-activities-page .rs-pillar-card {
+    padding: 0.58rem !important;
+    border-radius: 14px !important;
+    gap: 0.35rem !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+  }
+
+  html body .rs-activities-page .rs-pillar-media {
+    aspect-ratio: 16 / 10 !important;
+    height: auto !important;
+    border-radius: 10px !important;
+    overflow: hidden !important;
+  }
+
+  html body .rs-activities-page .rs-pillar-media img {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+    object-position: center !important;
+  }
+
+  /* Keep center of Activity photos clear: hide duplicate floating circle & place compact badge in bottom corner */
+  html body .rs-activities-page .rs-pillar-icon-badge {
+    display: none !important;
+  }
+
+  html body .rs-activities-page .rs-pillar-badge-count {
+    top: auto !important;
+    right: auto !important;
+    bottom: 6px !important;
+    left: 6px !important;
+    padding: 2px 7px !important;
+    font-size: 0.58rem !important;
+    line-height: 1.2 !important;
+    gap: 4px !important;
+    box-shadow: 0 3px 10px rgba(35, 12, 8, 0.16) !important;
+  }
+
+  html body .rs-activities-page .rs-pillar-badge-count .rs-badge-pulse-dot {
+    width: 5px !important;
+    height: 5px !important;
+  }
+
+  html body .rs-activities-page .rs-pillar-tag {
+    font-size: 0.58rem !important;
+    padding: 2px 6px !important;
+    top: 6px !important;
+    left: 6px !important;
+  }
+
+  html body .rs-activities-page .rs-pillar-body {
+    padding: 0 !important;
+    gap: 0.28rem !important;
+  }
+
+  html body .rs-activities-page .rs-pillar-card .rs-pillar-title,
+  html body .rs-activities-page .rs-pillar-title {
+    font-size: 0.82rem !important;
+    line-height: 1.22 !important;
+    min-height: 2.3em !important;
+    margin: 0 !important;
+    overflow: hidden !important;
+    display: -webkit-box !important;
+    -webkit-line-clamp: 2 !important;
+    -webkit-box-orient: vertical !important;
+  }
+
+  html body .rs-activities-page .rs-pillar-desc {
+    font-size: 0.7rem !important;
+    line-height: 1.35 !important;
+    min-height: 0 !important;
+    margin: 0 0 0.35rem !important;
+    overflow: hidden !important;
+    display: -webkit-box !important;
+    -webkit-line-clamp: 2 !important;
+    -webkit-box-orient: vertical !important;
+  }
+
+  html body .rs-activities-page .rs-pillar-action-row {
+    padding-top: 0.42rem !important;
+    margin-top: auto !important;
+    gap: 4px !important;
+  }
+
+  html body .rs-activities-page .rs-pillar-cta-text {
+    font-size: 0.68rem !important;
+    white-space: nowrap !important;
+  }
+
+  html body .rs-activities-page .rs-pillar-chevron {
+    width: 24px !important;
+    height: 24px !important;
+  }
+
+  /* Filter Panel: Clean Wrap So Zero Discipline Pills Clip on the Right! */
+  html body .rs-activities-page .rs-act-control-panel {
+    padding: 0.8rem 0.72rem !important;
+    border-radius: 16px !important;
+    margin-bottom: 1rem !important;
+    overflow: hidden !important;
+  }
+
+  html body .rs-activities-page .rs-panel-top-row {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 8px !important;
+    margin-bottom: 10px !important;
+    padding-bottom: 10px !important;
+  }
+
+  html body .rs-activities-page .rs-back-to-categories-btn {
+    align-self: flex-start !important;
+    width: auto !important;
+    min-height: 32px !important;
+    height: 32px !important;
+    padding: 0 12px !important;
+    font-size: 0.74rem !important;
+    border-radius: 999px !important;
+    white-space: nowrap !important;
+  }
+
+  html body .rs-activities-page .rs-category-tabs-nav {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: wrap !important;
+    overflow: visible !important;
+    gap: 6px !important;
+    padding: 0 !important;
+    width: 100% !important;
+  }
+
+  html body .rs-activities-page .rs-cat-nav-btn {
+    flex: 0 1 auto !important;
+    max-width: 100% !important;
+    white-space: normal !important;
+    text-align: center !important;
+    min-height: 30px !important;
+    height: auto !important;
+    padding: 5px 10px !important;
+    font-size: 0.71rem !important;
+    line-height: 1.25 !important;
+    border-radius: 999px !important;
+  }
+
+  html body .rs-activities-page .rs-search-sort-row {
+    display: grid !important;
+    grid-template-columns: 1fr 120px !important;
+    gap: 8px !important;
+    margin-bottom: 8px !important;
+    align-items: center !important;
+  }
+
+  html body .rs-activities-page .rs-search-input {
+    padding: 0 1.8rem 0 2.15rem !important;
+  }
+
+  html body .rs-activities-page .rs-search-icon-svg {
+    left: 0.68rem !important;
+    width: 15px !important;
+    height: 15px !important;
+  }
+
+  html body .rs-activities-page .rs-filters-dropdowns-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+    margin-bottom: 8px !important;
+  }
+
+  html body .rs-activities-page .rs-filters-dropdowns-grid > :last-child:nth-child(odd) {
+    grid-column: 1 / -1 !important;
+  }
+
+  html body .rs-activities-page .rs-filter-select {
+    padding: 0 1.6rem 0 0.72rem !important;
+    font-size: 0.76rem !important;
+  }
+
+  html body .rs-activities-page .rs-quick-chips-row {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    overflow: visible !important;
+    align-items: center !important;
+    gap: 5px !important;
+    padding: 2px 0 !important;
+    margin-bottom: 6px !important;
+  }
+
+  html body .rs-activities-page .rs-quick-chip-label {
+    width: 100% !important;
+    font-size: 0.68rem !important;
+    margin-bottom: 2px !important;
+  }
+
+  html body .rs-activities-page .rs-quick-chip-btn {
+    flex: 0 1 auto !important;
+    white-space: nowrap !important;
+    font-size: 0.7rem !important;
+    padding: 4px 10px !important;
+    min-height: 28px !important;
+    border-radius: 999px !important;
+  }
+
+  html body .rs-activities-page .rs-filter-status-bar {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 6px !important;
+    padding-top: 6px !important;
+  }
+
+  html body .rs-activities-page .rs-results-count {
+    font-size: 0.72rem !important;
+  }
+
+  html body .rs-activities-page .rs-reset-all-filters-btn {
+    padding: 5px 11px !important;
+    font-size: 0.72rem !important;
+    min-height: 30px !important;
+    border-radius: 999px !important;
+  }
+
+  html body .rs-activities-page .rs-catalog-grid {
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+    gap: 10px !important;
+  }
+
+  html body .rs-activities-page .rs-subactivity-card {
+    padding: 0.85rem !important;
+    border-radius: 16px !important;
+    gap: 0.55rem !important;
+  }
+
+  html body .rs-activities-page .rs-subact-title {
+    font-size: 0.96rem !important;
+    line-height: 1.25 !important;
+  }
+
+  html body .rs-activities-page .rs-subact-desc {
+    font-size: 0.78rem !important;
+    line-height: 1.42 !important;
+  }
+
+  html body .rs-activities-page .rs-subact-specs {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 6px 8px !important;
+    padding: 0.58rem !important;
+    border-radius: 12px !important;
+  }
+
+  html body .rs-activities-page .rs-spec-row {
+    font-size: 0.7rem !important;
+    line-height: 1.3 !important;
+    gap: 4px !important;
+  }
+
+  html body .rs-activities-page .rs-subact-reg-btn {
+    width: 100% !important;
+    min-height: 38px !important;
+    height: 38px !important;
+    font-size: 0.8rem !important;
+  }
+
+  /* ------------------------------------------------------------------------
+     E. CENTERS PAGE: FILTER BAR + FULL-VIEW MAP + 2xN CARDS + MODAL SCROLL LOCK
+     ------------------------------------------------------------------------ */
+  html body .rs-centers-directory-section {
+    padding: 0.5rem 0 1.25rem !important;
+  }
+
+  html body .rs-centers-control-bar {
+    padding: 0.75rem !important;
+    border-radius: 16px !important;
+    gap: 8px !important;
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    margin-bottom: 0.55rem !important;
+  }
+
+  html body .rs-centers-control-bar .rs-search-box {
+    min-width: 0 !important;
+    width: 100% !important;
+    height: 38px !important;
+    padding: 0 10px 0 12px !important;
+    border-radius: 10px !important;
+  }
+
+  html body .rs-centers-control-bar .rs-search-box input {
+    font-size: 0.8rem !important;
+    padding: 0 !important;
+    height: 100% !important;
+  }
+
+  html body .rs-centers-control-bar .rs-filters-group {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+    width: 100% !important;
+  }
+
+  html body .rs-centers-control-bar .rs-filter-item {
+    min-width: 0 !important;
+    width: 100% !important;
+  }
+
+  html body .rs-centers-control-bar .rs-filter-item select,
+  html body .rs-centers-control-bar .rs-clear-btn {
+    width: 100% !important;
+    min-width: 0 !important;
+    height: 38px !important;
+    min-height: 38px !important;
+    border-radius: 10px !important;
+    font-size: 0.76rem !important;
+    grid-column: auto !important;
+    justify-content: center !important;
+  }
+
+  html body .rs-centers-status-bar {
+    margin-top: 8px !important;
+    padding: 0 2px !important;
+    gap: 4px !important;
+  }
+
+  html body .rs-status-count {
+    font-size: 0.74rem !important;
+  }
+
+  html body .rs-status-hint {
+    font-size: 0.68rem !important;
+  }
+
+  html body .rs-centers-map-col {
+    position: static !important;
+    order: -1 !important;
+    margin-bottom: 0.45rem !important;
+  }
+
+  html body .rs-centers-map-container {
+    min-height: 0 !important;
+    height: auto !important;
+    border-radius: 16px !important;
+    overflow: hidden !important;
+  }
+
+  html body .rs-map-header-bar {
+    padding: 9px 12px !important;
+  }
+
+  html body .rs-map-header-title {
+    font-size: 0.74rem !important;
+    gap: 7px !important;
+  }
+
+  html body .rs-map-reset-view-btn {
+    padding: 4px 10px !important;
+    font-size: 0.68rem !important;
+  }
+
+  html body #rs-leaflet-map.rs-leaflet-map {
+    width: 100% !important;
+    height: 270px !important;
+    min-height: 270px !important;
+    max-height: 270px !important;
+    flex: none !important;
+  }
+
+  html body .rs-map-footer-hint {
+    padding: 7px 10px !important;
+    font-size: 0.68rem !important;
+  }
+
+  html body #rs-centers-top-grid,
+  html body .rs-centers-more-grid,
+  html body #rs-centers-more-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+  }
+
+  html body .rs-directory-card {
+    display: flex !important;
+    flex-direction: column !important;
+    padding: 0.56rem !important;
+    border-radius: 14px !important;
+    gap: 0.38rem !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    height: 100% !important;
+  }
+
+  html body .rs-directory-card-media {
+    width: 100% !important;
+    min-width: 0 !important;
+    height: 98px !important;
+    min-height: 98px !important;
+    max-height: 98px !important;
+    border-radius: 10px !important;
+    overflow: hidden !important;
+    flex-shrink: 0 !important;
+  }
+
+  html body .rs-directory-card-media img {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+    object-position: center !important;
+    display: block !important;
+  }
+
+  html body .rs-directory-card-body {
+    padding: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 0.24rem !important;
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+  }
+
+  html body .rs-directory-card-top {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 4px !important;
+  }
+
+  html body .rs-zone-badge {
+    font-size: 0.58rem !important;
+    padding: 2px 6px !important;
+    max-width: 100% !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+  }
+
+  html body .rs-locate-btn {
+    width: 26px !important;
+    height: 26px !important;
+    min-width: 26px !important;
+    padding: 0 !important;
+    flex-shrink: 0 !important;
+  }
+
+  html body .rs-directory-card-title {
+    font-size: 0.82rem !important;
+    line-height: 1.22 !important;
+    margin: 0 !important;
+    overflow: hidden !important;
+    display: -webkit-box !important;
+    -webkit-line-clamp: 2 !important;
+    -webkit-box-orient: vertical !important;
+  }
+
+  html body .rs-directory-card-loc,
+  html body .rs-directory-card-timing {
+    font-size: 0.67rem !important;
+    line-height: 1.25 !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    white-space: nowrap !important;
+  }
+
+  html body .rs-directory-card-tags {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    gap: 3px !important;
+  }
+
+  html body .rs-directory-card-tags > *:nth-child(n+3) {
+    display: none !important;
+  }
+
+  html body .rs-activity-pill {
+    font-size: 0.58rem !important;
+    padding: 2px 5px !important;
+  }
+
+  html body .rs-directory-card-footer {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 5px !important;
+    margin-top: auto !important;
+    padding-top: 0.35rem !important;
+  }
+
+  html body .rs-directory-card-phone {
+    font-size: 0.66rem !important;
+    line-height: 1.2 !important;
+  }
+
+  html body .rs-directory-card-btn {
+    width: 100% !important;
+  }
+
+  html body #rs-see-more-btn {
+    min-height: 38px !important;
+    padding: 8px 18px !important;
+    font-size: 0.8rem !important;
+  }
+
+  /* ------------------------------------------------------------------------
+     F. EVENTS & NEWS PAGE: WRAPPED TABS (NO CLIPPING) + 2-COL SUBFILTERS + 2xN CARDS
+     ------------------------------------------------------------------------ */
+  html body .rs-events-control-card {
+    padding: 0.78rem 0.72rem !important;
+    border-radius: 16px !important;
+    margin-bottom: 1rem !important;
+  }
+
+  html body .rs-events-filter-row {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 8px !important;
+  }
+
+  html body .rs-events-nav-tabs {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: wrap !important;
+    overflow: visible !important;
+    gap: 5px !important;
+    padding: 4px !important;
+    border-radius: 14px !important;
+    width: 100% !important;
+  }
+
+  html body .rs-events-tab-btn {
+    flex: 1 1 auto !important;
+    text-align: center !important;
+    font-size: 0.72rem !important;
+    padding: 6px 10px !important;
+    min-height: 32px !important;
+    white-space: nowrap !important;
+  }
+
+  html body .rs-events-search-box {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+  }
+
+  html body .rs-events-search-box input {
+    height: 38px !important;
+    border-radius: 10px !important;
+    font-size: 0.8rem !important;
+    padding: 0 2rem 0 2.15rem !important;
+  }
+
+  html body .rs-events-search-box svg {
+    left: 0.68rem !important;
+    width: 15px !important;
+    height: 15px !important;
+  }
+
+  html body .rs-events-subfilters-row {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+    margin-top: 8px !important;
+    padding-top: 8px !important;
+    align-items: center !important;
+  }
+
+  html body .rs-events-subfilters-row .rs-events-filter-select {
+    width: 100% !important;
+    min-width: 0 !important;
+    height: 38px !important;
+    font-size: 0.76rem !important;
+    padding: 0 1.65rem 0 0.72rem !important;
+    border-radius: 10px !important;
+  }
+
+  html body .rs-events-subfilters-row .rs-events-status-indicator {
+    order: 3 !important;
+    margin-left: 0 !important;
+    font-size: 0.71rem !important;
+    line-height: 1.25 !important;
+  }
+
+  html body .rs-events-subfilters-row .rs-events-reset-btn {
+    order: 4 !important;
+    width: 100% !important;
+    height: 34px !important;
+    justify-content: center !important;
+    font-size: 0.74rem !important;
+    border-radius: 10px !important;
+  }
+
+  html body .rs-view-toggle-btn {
+    min-height: 32px !important;
+    height: auto !important;
+    padding: 6px 12px !important;
+    font-size: 0.72rem !important;
+    border-radius: 999px !important;
+    white-space: nowrap !important;
+  }
+
+  /* Carousel & Redesigned Mobile Event/News Cards + Proportionate Buttons */
+  html body .rs-events-section {
+    padding: 0.6rem 0 1.25rem !important;
+  }
+
+  html body .rs-events-section-header {
+    margin-bottom: 0.85rem !important;
+    gap: 0.5rem !important;
+    align-items: center !important;
+  }
+
+  html body .rs-events-section-header h2 {
+    font-size: clamp(1.22rem, 4.8vw, 1.48rem) !important;
+  }
+
+  html body .rs-carousel-side-arrow {
+    width: 32px !important;
+    height: 32px !important;
+    top: 86px !important;
+  }
+
+  html body .rs-carousel-side-arrow.rs-arrow-prev {
+    left: 2px !important;
+  }
+
+  html body .rs-carousel-side-arrow.rs-arrow-next {
+    right: 2px !important;
+  }
+
+  html body .rs-carousel-track {
+    gap: 10px !important;
+  }
+
+  /* Carousel View: Sleek 76vw Showcase Cards with Side-by-Side 32px Pills */
+  html body .rs-carousel-stage:not(.is-grid) .rs-carousel-track > .rs-event-item-card,
+  html body .rs-carousel-stage:not(.is-grid) .rs-carousel-track > .rs-news-item-card {
+    flex: 0 0 76vw !important;
+    min-width: 248px !important;
+    max-width: 292px !important;
+    min-height: 0 !important;
+    height: auto !important;
+    padding: 0 !important;
+    border-radius: 16px !important;
+  }
+
+  html body .rs-carousel-stage:not(.is-grid) .rs-event-media,
+  html body .rs-carousel-stage:not(.is-grid) .rs-news-media {
+    width: 100% !important;
+    height: 124px !important;
+    min-height: 124px !important;
+    max-height: 124px !important;
+    overflow: hidden !important;
+    margin: 0 !important;
+    border-radius: 0 !important;
+  }
+
+  html body #events-section .rs-event-media img,
+  html body #news-section .rs-news-media img {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+    object-position: center !important;
+    display: block !important;
+  }
+
+  html body #events-section .rs-event-date-badge,
+  html body #news-section .rs-event-date-badge {
+    top: 8px !important;
+    left: 8px !important;
+    min-width: 38px !important;
+    padding: 3px 6px !important;
+    border-radius: 9px !important;
+  }
+
+  html body #events-section .rs-event-date-badge strong,
+  html body #news-section .rs-event-date-badge strong {
+    font-size: 0.88rem !important;
+  }
+
+  html body #events-section .rs-event-date-badge span,
+  html body #news-section .rs-event-date-badge span {
+    font-size: 0.56rem !important;
+  }
+
+  html body #events-section .rs-event-category-pill,
+  html body #news-section .rs-news-category-badge {
+    top: 8px !important;
+    right: 8px !important;
+    padding: 3px 8px !important;
+    font-size: 0.6rem !important;
+  }
+
+  html body #events-section .rs-event-body,
+  html body #news-section .rs-news-body {
+    padding: 0.72rem 0.75rem 0.78rem !important;
+    display: flex !important;
+    flex-direction: column !important;
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+  }
+
+  html body #events-section .rs-event-meta-list,
+  html body #news-section .rs-news-meta {
+    height: auto !important;
+    min-height: 0 !important;
+    gap: 3px !important;
+    margin-bottom: 0.35rem !important;
+  }
+
+  html body #events-section .rs-event-meta-item,
+  html body #news-section .rs-news-meta-item {
+    font-size: 0.7rem !important;
+    gap: 5px !important;
+  }
+
+  html body #events-section .rs-event-meta-item svg,
+  html body #news-section .rs-news-meta-item svg {
+    width: 12px !important;
+    height: 12px !important;
+  }
+
+  html body #events-section .rs-event-title,
+  html body #news-section .rs-news-title {
+    font-size: 0.9rem !important;
+    line-height: 1.26 !important;
+    height: auto !important;
+    min-height: 0 !important;
+    margin: 0 0 0.28rem !important;
+    overflow: hidden !important;
+    display: -webkit-box !important;
+    -webkit-line-clamp: 2 !important;
+    -webkit-box-orient: vertical !important;
+  }
+
+  html body #events-section .rs-event-desc,
+  html body #news-section .rs-news-excerpt {
+    font-size: 0.74rem !important;
+    line-height: 1.38 !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: hidden !important;
+    display: -webkit-box !important;
+    -webkit-line-clamp: 2 !important;
+    -webkit-box-orient: vertical !important;
+    margin: 0 0 0.48rem !important;
+  }
+
+  /* Real Events & News Footer Buttons: Unified 32px Proportions */
+  html body #events-section .rs-event-footer,
+  html body #news-section .rs-news-footer {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    min-height: 0 !important;
+    gap: 6px !important;
+    padding-top: 0.48rem !important;
+    margin-top: auto !important;
+  }
+
+  html body #events-section .rs-card-view-btn,
+  html body #events-section .rs-card-register-btn,
+  html body #events-section .rs-card-closed-pill {
+    flex: 1 1 0 !important;
+    width: auto !important;
+    min-width: 0 !important;
+    height: 32px !important;
+    min-height: 32px !important;
+    padding: 0 9px !important;
+    font-size: 0.72rem !important;
+    border-radius: 999px !important;
+    gap: 4px !important;
+    white-space: nowrap !important;
+  }
+
+  html body #news-section .rs-event-mode-badge {
+    font-size: 0.66rem !important;
+    padding: 3px 7px !important;
+    max-width: 110px !important;
+  }
+
+  html body #news-section .rs-register-btn,
+  html body #news-section .rs-event-concluded-badge {
+    width: auto !important;
+    min-width: 0 !important;
+    height: 32px !important;
+    min-height: 32px !important;
+    padding: 0 12px !important;
+    font-size: 0.72rem !important;
+    border-radius: 999px !important;
+    flex: 0 0 auto !important;
+    white-space: nowrap !important;
+  }
+
+  /* Grid View ("View All Events/News in Grid"): Clean Horizontal Split Cards */
+  html body .rs-carousel-stage.is-grid .rs-carousel-track {
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+    gap: 10px !important;
+    transform: none !important;
+  }
+
+  html body .rs-carousel-stage.is-grid .rs-carousel-track > .rs-event-item-card,
+  html body .rs-carousel-stage.is-grid .rs-carousel-track > .rs-news-item-card {
+    flex: none !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    min-height: 128px !important;
+    height: auto !important;
+    padding: 0 !important;
+    border-radius: 16px !important;
+    display: grid !important;
+    grid-template-columns: 114px minmax(0, 1fr) !important;
+    align-items: stretch !important;
+    overflow: hidden !important;
+  }
+
+  html body .rs-carousel-stage.is-grid .rs-event-media,
+  html body .rs-carousel-stage.is-grid .rs-news-media {
+    width: 114px !important;
+    height: 100% !important;
+    min-height: 128px !important;
+    max-height: none !important;
+  }
+
+  html body .rs-carousel-stage.is-grid .rs-event-category-pill,
+  html body .rs-carousel-stage.is-grid .rs-news-category-badge {
+    display: none !important;
+  }
+
+  html body .rs-carousel-stage.is-grid .rs-event-body,
+  html body .rs-carousel-stage.is-grid .rs-news-body {
+    padding: 0.64rem 0.7rem !important;
+  }
+
+  html body .rs-carousel-stage.is-grid .rs-event-desc,
+  html body .rs-carousel-stage.is-grid .rs-news-excerpt {
+    display: none !important;
+  }
+
+  html body .rs-carousel-stage.is-grid .rs-card-view-btn,
+  html body .rs-carousel-stage.is-grid .rs-card-register-btn,
+  html body .rs-carousel-stage.is-grid .rs-card-closed-pill,
+  html body .rs-carousel-stage.is-grid .rs-register-btn {
+    height: 30px !important;
+    min-height: 30px !important;
+    padding: 0 8px !important;
+    font-size: 0.69rem !important;
+  }
+
+  /* ------------------------------------------------------------------------
+     G. GALLERY PAGE: AIRY, CALM SHOWCASE CARDS + REFINED SMALLER TEXT
+     ------------------------------------------------------------------------ */
+  html body .rs-gallery-section {
+    padding: 0.5rem 0 1.25rem !important;
+  }
+
+  html body .rs-event-albums-grid {
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+    gap: 14px !important;
+  }
+
+  html body .rs-event-album-card {
+    padding: 0 !important;
+    border-radius: 16px !important;
+    min-width: 0 !important;
+    min-height: 0 !important;
+    height: auto !important;
+    display: flex !important;
+    flex-direction: column !important;
+    overflow: hidden !important;
+  }
+
+  html body .rs-album-media {
+    position: relative !important;
+    width: 100% !important;
+    height: 152px !important;
+    min-height: 152px !important;
+    max-height: 152px !important;
+    overflow: hidden !important;
+    flex-shrink: 0 !important;
+  }
+
+  html body .rs-album-media img {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+    object-position: center !important;
+    display: block !important;
+  }
+
+  html body .rs-album-count-badge {
+    position: absolute !important;
+    bottom: 8px !important;
+    right: 8px !important;
+    top: auto !important;
+    left: auto !important;
+    width: auto !important;
+    height: auto !important;
+    padding: 3px 8px !important;
+    gap: 4px !important;
+    font-size: 0.62rem !important;
+    line-height: 1.2 !important;
+    border-radius: 999px !important;
+  }
+
+  html body .rs-album-count-badge svg {
+    width: 11px !important;
+    height: 11px !important;
+    flex-shrink: 0 !important;
+  }
+
+  html body .rs-album-body {
+    padding: 0.85rem 0.92rem 0.9rem !important;
+    display: flex !important;
+    flex-direction: column !important;
+    justify-content: flex-start !important;
+    min-width: 0 !important;
+    gap: 0.32rem !important;
+  }
+
+  html body .rs-album-meta-row {
+    font-size: 0.68rem !important;
+    margin-bottom: 0 !important;
+    line-height: 1.25 !important;
+  }
+
+  html body .rs-album-meta-row span {
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 4px !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    max-width: 100% !important;
+  }
+
+  html body .rs-album-meta-row svg {
+    width: 11px !important;
+    height: 11px !important;
+    flex-shrink: 0 !important;
+  }
+
+  html body .rs-album-title {
+    font-size: 0.86rem !important;
+    font-weight: 700 !important;
+    line-height: 1.32 !important;
+    margin: 0 !important;
+    overflow: hidden !important;
+    display: -webkit-box !important;
+    -webkit-line-clamp: 2 !important;
+    -webkit-box-orient: vertical !important;
+  }
+
+  html body .rs-album-footer {
+    padding-top: 0.5rem !important;
+    margin-top: 0.22rem !important;
+    width: 100% !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-end !important;
+  }
+
+  html body .rs-view-album-btn {
+    width: auto !important;
+    min-width: 0 !important;
+    min-height: 28px !important;
+    height: 28px !important;
+    padding: 0 12px !important;
+    font-size: 0.71rem !important;
+    gap: 5px !important;
+    white-space: nowrap !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    border-radius: 999px !important;
+    background: rgba(123, 150, 105, 0.14) !important;
+    border: 1px solid rgba(123, 150, 105, 0.34) !important;
+    color: #404E3B !important;
+    box-shadow: none !important;
+  }
+
+  /* Inside Opened Event Media Hub: Roomier 2xN 4:3 Photo Grid */
+  html body .rs-event-media-hub {
+    padding: 0.9rem 0.76rem !important;
+    margin-bottom: 1.25rem !important;
+    border-radius: 16px !important;
+  }
+
+  html body .rs-hub-top-bar {
+    flex-direction: column !important;
+    align-items: stretch !important;
+    gap: 8px !important;
+    margin-bottom: 0.75rem !important;
+  }
+
+  html body .rs-hub-back-btn {
+    align-self: flex-start !important;
+    min-height: 34px !important;
+    padding: 0 12px !important;
+    font-size: 0.74rem !important;
+  }
+
+  html body .rs-hub-event-switcher {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 4px !important;
+    width: 100% !important;
+  }
+
+  html body .rs-hub-event-switcher label {
+    font-size: 0.72rem !important;
+  }
+
+  html body .rs-hub-select {
+    width: 100% !important;
+    height: 38px !important;
+    font-size: 0.8rem !important;
+    border-radius: 10px !important;
+  }
+
+  html body .rs-hub-title {
+    font-size: 1.08rem !important;
+    line-height: 1.25 !important;
+    margin-bottom: 0.35rem !important;
+  }
+
+  html body .rs-hub-meta-pills {
+    gap: 6px !important;
+    margin-bottom: 0.75rem !important;
+  }
+
+  html body .rs-hub-meta-pill {
+    font-size: 0.7rem !important;
+    padding: 3px 8px !important;
+  }
+
+  html body #rs-hub-media-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 8px !important;
+  }
+
+  html body #rs-hub-media-grid .rs-hub-media-card {
+    border-radius: 12px !important;
+  }
+
+  html body #rs-hub-media-grid .rs-hub-thumb-wrap {
+    aspect-ratio: 4 / 3 !important;
+    height: auto !important;
+    border-radius: 12px !important;
+  }
+
+  html body #rs-hub-media-grid .rs-hub-thumb-wrap img {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+    object-position: center !important;
+  }
+
+  /* ------------------------------------------------------------------------
+     H. CONTACT US PAGE: 2x2 CHANNELS + COMPACT FORM + FULL-VIEW MAP CARD
+     ------------------------------------------------------------------------ */
+  html body .rs-contact-main-section {
+    padding: 0.5rem 0 1.25rem !important;
+  }
+
+  html body .rs-contact-channels-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 10px !important;
+    margin-bottom: 0.9rem !important;
+  }
+
+  html body .rs-contact-channel-card {
+    padding: 0.68rem 0.6rem !important;
+    border-radius: 14px !important;
+    gap: 0.28rem !important;
+    min-width: 0 !important;
+    text-align: left !important;
+  }
+
+  html body .rs-channel-header {
+    gap: 6px !important;
+    margin-bottom: 0.25rem !important;
+  }
+
+  html body .rs-channel-icon-wrap {
+    width: 28px !important;
+    height: 28px !important;
+    border-radius: 8px !important;
+    flex-shrink: 0 !important;
+  }
+
+  html body .rs-channel-icon-wrap svg {
+    width: 15px !important;
+    height: 15px !important;
+  }
+
+  html body .rs-channel-title,
+  html body .rs-contact-channel-card h3 {
+    font-size: 0.8rem !important;
+    line-height: 1.2 !important;
+    margin: 0 !important;
+  }
+
+  html body .rs-channel-value {
+    font-size: 0.72rem !important;
+    line-height: 1.3 !important;
+    overflow-wrap: anywhere !important;
+    word-break: break-word !important;
+    margin: 0 !important;
+  }
+
+  html body .rs-channel-timing {
+    font-size: 0.64rem !important;
+    line-height: 1.28 !important;
+    margin: 0 !important;
+  }
+
+  html body .rs-channel-cta-link {
+    font-size: 0.7rem !important;
+    margin-top: auto !important;
+  }
+
+  html body .rs-contact-form-card {
+    padding: 0.85rem 0.75rem !important;
+    border-radius: 16px !important;
+  }
+
+  html body .rs-contact-interactive-form {
+    gap: 0.65rem !important;
+  }
+
+  html body .rs-contact-form-card textarea {
+    min-height: 86px !important;
+    font-size: 0.82rem !important;
+  }
+
+  html body .rs-contact-map-card {
+    min-height: 0 !important;
+    height: auto !important;
+    border-radius: 16px !important;
+    padding: 0 !important;
+  }
+
+  html body .rs-contact-map-header {
+    padding: 0.68rem 0.85rem !important;
+    gap: 6px !important;
+    flex-wrap: wrap !important;
+  }
+
+  html body .rs-contact-map-header h3 {
+    font-size: 0.88rem !important;
+  }
+
+  html body .rs-map-filter-hint {
+    font-size: 0.7rem !important;
+  }
+
+  html body .rs-leaflet-canvas-container {
+    min-height: 260px !important;
+    height: 260px !important;
+    max-height: 260px !important;
+    width: 100% !important;
+    flex: none !important;
+  }
+
+  html body #rs-contact-leaflet-map {
+    min-height: 260px !important;
+    height: 260px !important;
+    max-height: 260px !important;
+    width: 100% !important;
+  }
+
+  html body .rs-map-hq-overlay {
+    padding: 0.72rem 0.85rem !important;
+    gap: 0.55rem !important;
+  }
+
+  html body .rs-map-hq-info strong {
+    font-size: 0.84rem !important;
+  }
+
+  html body .rs-map-hq-info span,
+  html body .rs-map-hq-info p {
+    font-size: 0.72rem !important;
+    line-height: 1.35 !important;
+  }
+
+  html body .rs-map-hq-directions-btn {
+    min-height: 36px !important;
+    padding: 6px 12px !important;
+    font-size: 0.78rem !important;
+  }
+
+  html body .rs-faq-accordion-list {
+    gap: 8px !important;
+  }
+
+  html body .rs-faq-card {
+    border-radius: 12px !important;
+  }
+
+  html body .rs-faq-question {
+    padding: 0.72rem 0.82rem !important;
+    font-size: 0.82rem !important;
+    line-height: 1.32 !important;
+  }
+
+  html body .rs-faq-body-inner {
+    padding: 0.65rem 0.82rem 0.75rem !important;
+    font-size: 0.76rem !important;
+    line-height: 1.45 !important;
+  }
+
+  /* ------------------------------------------------------------------------
+     I. MODALS: SCROLL CONTAINMENT & BODY LOCK
+     ------------------------------------------------------------------------ */
+  html.rs-center-modal-locked,
+  body.rs-center-modal-open {
+    overflow: hidden !important;
+    overscroll-behavior: none !important;
+  }
+
+  html body .rs-center-modal {
+    padding: 10px !important;
+    overflow: hidden !important;
+    touch-action: none !important;
+  }
+
+  html body .rs-center-modal-backdrop {
+    touch-action: none !important;
+  }
+
+  html body .rs-center-modal-container {
+    width: 100% !important;
+    max-width: 100% !important;
+    max-height: calc(100dvh - 20px) !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    -webkit-overflow-scrolling: touch !important;
+    overscroll-behavior: contain !important;
+    touch-action: pan-y !important;
+    border-radius: 18px !important;
+  }
+
+  html body .rs-center-modal-card {
+    max-height: none !important;
+    overflow: visible !important;
+    padding: 18px 14px 20px !important;
+    border-radius: 18px !important;
+    margin: 0 !important;
+  }
+
+  html body .rs-center-modal-close {
+    top: 10px !important;
+    right: 10px !important;
+    width: 34px !important;
+    height: 34px !important;
+    font-size: 1rem !important;
+  }
+
+  html body .rs-center-modal-header {
+    padding-right: 40px !important;
+    margin-bottom: 14px !important;
+  }
+
+  html body .rs-center-modal-title {
+    font-size: 1.22rem !important;
+    line-height: 1.2 !important;
+  }
+
+  html body .rs-act-modal-card,
+  html body .rs-event-modal-card,
+  html body .rs-modal-card,
+  html body .rs-reg-modal-card {
+    width: calc(100vw - 16px) !important;
+    max-width: calc(100vw - 16px) !important;
+    max-height: 90dvh !important;
+    overflow-y: auto !important;
+    -webkit-overflow-scrolling: touch !important;
+    overscroll-behavior: contain !important;
+    border-radius: 18px !important;
+    margin: auto !important;
+  }
+
+  /* ------------------------------------------------------------------------
+     J. FOOTER
+     ------------------------------------------------------------------------ */
+  html body .rs-footer {
+    padding-bottom: 72px !important;
+  }
+
+  html body .rs-footer .rs-footer-grid {
+    display: grid !important;
+    grid-template-columns: 1fr !important;
+    gap: 1rem !important;
+    text-align: left !important;
+  }
+
+  html body .rs-footer .rs-footer-grid > div:nth-child(2) {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 6px 12px !important;
+    align-items: center !important;
+  }
+
+  html body .rs-footer .rs-footer-grid > div:nth-child(2) h3 {
+    grid-column: 1 / -1 !important;
+    margin-bottom: 0.2rem !important;
+    font-size: 0.9rem !important;
+  }
+
+  html body .rs-footer .rs-footer-grid > div:nth-child(2) a {
+    font-size: 0.8rem !important;
+    padding: 3px 0 !important;
+    margin: 0 !important;
+  }
+
+  html body .rs-footer-bottom {
+    font-size: 0.72rem !important;
+    padding-top: 0.65rem !important;
+    margin-top: 0.5rem !important;
+    text-align: center !important;
+  }
+}
+
+/* ==========================================================================
+   SMALL PHONES (<= 380px): KEEP 2xN COMPACT, TIGHTEN ONLY TYPO & GAPS
+   ========================================================================== */
+@media (max-width: 380px) {
+  html body .rs-container,
+  html body.home section .rs-container,
+  html body .rs-footer .rs-container {
+    width: calc(100% - 10px) !important;
+    max-width: calc(100% - 10px) !important;
+    padding: 0.78rem 0.58rem !important;
+  }
+
+  html body .rs-brand-tag {
+    display: none !important;
+  }
+
+  html body .rs-center-cards,
+  html body #rs-centers-top-grid,
+  html body #rs-centers-more-grid,
+  html body .rs-centers-more-grid,
+  html body .rs-activities-page .rs-pillars-grid,
+  html body .rs-carousel-stage.is-grid .rs-carousel-track,
+  html body .rs-event-albums-grid,
+  html body .rs-contact-channels-grid,
+  html body .rs-team-grid,
+  html body .rs-history-timeline-list,
+  html body.home .rs-value-grid {
+    gap: 7px !important;
+  }
+
+  html body .rs-activities-page .rs-search-sort-row {
+    grid-template-columns: 1fr 106px !important;
+    gap: 6px !important;
+  }
+
+  html body .rs-activities-page .rs-subact-specs {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 4px 6px !important;
+  }
+
+  html body .rs-album-media {
+    height: 138px !important;
+    min-height: 138px !important;
+    max-height: 138px !important;
+  }
+
+  html body .rs-carousel-stage.is-grid .rs-carousel-track > .rs-event-item-card,
+  html body .rs-carousel-stage.is-grid .rs-carousel-track > .rs-news-item-card {
+    grid-template-columns: 98px minmax(0, 1fr) !important;
+  }
+
+  html body .rs-carousel-stage.is-grid .rs-event-media,
+  html body .rs-carousel-stage.is-grid .rs-news-media {
+    width: 98px !important;
+  }
+
+  html body #rs-hub-media-grid {
+    gap: 6px !important;
+  }
+}

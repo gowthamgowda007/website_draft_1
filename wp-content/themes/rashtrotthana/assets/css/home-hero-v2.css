@@ -1,0 +1,727 @@
+/* ==========================================================================
+   Homepage Hero V2 (Shared navbar, cards, buttons & footer in site-theme-v2.css)
+   ========================================================================== */
+
+/* --------------------------------------------------------------------------
+   1. Hero Section Backdrop & Layout
+   -------------------------------------------------------------------------- */
+.rs-hero-v2 {
+    position: relative;
+    width: 100%;
+    overflow: hidden;
+    padding: 128px 0 46px;
+    background: radial-gradient(circle at 18% 24%, #fcfbf7 0%, #f7f5ee 48%, #edf2e5 100%);
+    z-index: 2;
+}
+
+/* --------------------------------------------------------------------------
+   2b. Photorealistic Ambient Sunlit Botanical Background Layer
+   -------------------------------------------------------------------------- */
+.rs-hero-bg-ambient {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 1;
+}
+
+.rs-hero-bg-photo {
+    position: absolute;
+    inset: -3%;
+    width: 106%;
+    height: 106%;
+    object-fit: cover;
+    object-position: center;
+    opacity: 0.32;
+    -webkit-mask-image: radial-gradient(ellipse at 50% 50%, rgba(0, 0, 0, 0.85) 20%, rgba(0, 0, 0, 0.35) 55%, rgba(0, 0, 0, 0) 80%);
+    mask-image: radial-gradient(ellipse at 50% 50%, rgba(0, 0, 0, 0.85) 20%, rgba(0, 0, 0, 0.35) 55%, rgba(0, 0, 0, 0) 80%);
+    animation: rsBgPhotoBreathe 22s ease-in-out infinite alternate;
+    will-change: transform;
+}
+
+.rs-bg-sunbeams {
+    position: absolute;
+    inset: -20% -10%;
+    background:
+        linear-gradient(125deg, rgba(255, 248, 224, 0) 22%, rgba(255, 246, 210, 0.45) 34%, rgba(255, 248, 224, 0) 46%),
+        linear-gradient(118deg, rgba(255, 248, 224, 0) 52%, rgba(244, 232, 186, 0.35) 63%, rgba(255, 248, 224, 0) 75%);
+    animation: rsBgSunbeams 14s ease-in-out infinite alternate;
+    will-change: transform, opacity;
+}
+
+.rs-bg-orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(58px);
+    opacity: 0.48;
+    will-change: transform;
+}
+
+.rs-bg-orb-1 {
+    top: 4%;
+    left: 20%;
+    width: clamp(260px, 30vw, 440px);
+    height: clamp(260px, 30vw, 440px);
+    background: radial-gradient(circle, rgba(255, 244, 206, 0.65) 0%, rgba(186, 210, 165, 0.32) 55%, transparent 76%);
+    animation: rsBgOrbDrift1 18s ease-in-out infinite alternate;
+}
+
+.rs-bg-orb-2 {
+    bottom: 8%;
+    right: 10%;
+    width: clamp(280px, 32vw, 480px);
+    height: clamp(280px, 32vw, 480px);
+    background: radial-gradient(circle, rgba(232, 212, 156, 0.46) 0%, rgba(154, 184, 134, 0.28) 55%, transparent 76%);
+    animation: rsBgOrbDrift2 22s ease-in-out infinite alternate;
+}
+
+/* Optical camera-lens golden morning bokeh motes */
+.rs-bg-particles {
+    position: absolute;
+    inset: 0;
+}
+
+.rs-bg-bokeh {
+    position: absolute;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 248, 220, 0.92) 0%, rgba(226, 198, 132, 0.38) 55%, rgba(226, 198, 132, 0) 75%);
+    filter: blur(1.5px);
+    opacity: 0;
+    animation: rsBgBokehFloat 12s ease-in-out infinite;
+    will-change: transform, opacity;
+}
+
+.rs-bg-bokeh:nth-child(1) {
+    left: 10%;
+    bottom: 16%;
+    width: 14px;
+    height: 14px;
+    animation-delay: 0s;
+}
+
+.rs-bg-bokeh:nth-child(2) {
+    left: 24%;
+    bottom: 28%;
+    width: 10px;
+    height: 10px;
+    animation-delay: 2.2s;
+}
+
+.rs-bg-bokeh:nth-child(3) {
+    left: 38%;
+    bottom: 14%;
+    width: 18px;
+    height: 18px;
+    animation-delay: 4.5s;
+}
+
+.rs-bg-bokeh:nth-child(4) {
+    left: 48%;
+    bottom: 44%;
+    width: 12px;
+    height: 12px;
+    animation-delay: 1.5s;
+}
+
+.rs-bg-bokeh:nth-child(5) {
+    left: 62%;
+    bottom: 22%;
+    width: 9px;
+    height: 9px;
+    animation-delay: 3.6s;
+}
+
+.rs-bg-bokeh:nth-child(6) {
+    left: 76%;
+    bottom: 18%;
+    width: 16px;
+    height: 16px;
+    animation-delay: 6.1s;
+}
+
+.rs-bg-bokeh:nth-child(7) {
+    left: 88%;
+    bottom: 34%;
+    width: 11px;
+    height: 11px;
+    animation-delay: 8.2s;
+}
+
+.rs-bg-bokeh:nth-child(8) {
+    left: 16%;
+    bottom: 52%;
+    width: 8px;
+    height: 8px;
+    animation-delay: 5.0s;
+}
+
+@keyframes rsBgPhotoBreathe {
+    0% {
+        transform: scale(1) translate3d(0, 0, 0);
+    }
+
+    100% {
+        transform: scale(1.045) translate3d(-1.2%, -0.8%, 0);
+    }
+}
+
+@keyframes rsBgSunbeams {
+    0% {
+        transform: translate3d(-3%, 0, 0) rotate(-1deg);
+        opacity: 0.55;
+    }
+
+    100% {
+        transform: translate3d(3%, -2%, 0) rotate(1deg);
+        opacity: 0.9;
+    }
+}
+
+@keyframes rsBgOrbDrift1 {
+    0% {
+        transform: translate3d(0, 0, 0) scale(1);
+    }
+
+    100% {
+        transform: translate3d(38px, -24px, 0) scale(1.12);
+    }
+}
+
+@keyframes rsBgOrbDrift2 {
+    0% {
+        transform: translate3d(0, 0, 0) scale(1.04);
+    }
+
+    100% {
+        transform: translate3d(-42px, 22px, 0) scale(0.94);
+    }
+}
+
+@keyframes rsBgMandalaSpin {
+    from {
+        transform: rotate(0deg);
+    }
+
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+@keyframes rsBgBokehFloat {
+    0% {
+        opacity: 0;
+        transform: translate3d(0, 14px, 0) scale(0.75);
+    }
+
+    25% {
+        opacity: 0.72;
+    }
+
+    75% {
+        opacity: 0.48;
+    }
+
+    100% {
+        opacity: 0;
+        transform: translate3d(18px, -95px, 0) scale(1.15);
+    }
+}
+
+.rs-hero-v2-mandala {
+    position: absolute;
+    top: 90px;
+    right: -105px;
+    width: clamp(230px, 23vw, 330px);
+    height: clamp(230px, 23vw, 330px);
+    color: #7c9368;
+    opacity: 0.24;
+    pointer-events: none;
+    z-index: 2;
+}
+
+.rs-hero-v2-mandala svg {
+    width: 100%;
+    height: 100%;
+    animation: rsBgMandalaSpin 75s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    .rs-hero-bg-photo,
+    .rs-bg-sunbeams,
+    .rs-bg-orb,
+    .rs-bg-bokeh,
+    .rs-hero-v2-mandala svg {
+        animation: none !important;
+    }
+}
+
+.rs-hero-v2-waves {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    height: 195px;
+    pointer-events: none;
+    z-index: 1;
+}
+
+.rs-hero-v2-inner {
+    position: relative;
+    z-index: 3;
+    max-width: 1320px;
+    margin: 0 auto;
+    padding: 14px clamp(20px, 4vw, 48px) 18px;
+    display: grid;
+    grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+    align-items: center;
+    gap: clamp(24px, 4vw, 54px);
+}
+
+/* --------------------------------------------------------------------------
+   3. Left Column: Eyebrow, Display Heading, Subtitle & CTAs
+   -------------------------------------------------------------------------- */
+.rs-hero-v2-content {
+    max-width: 540px;
+}
+
+.rs-hero-v2-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 18px;
+    color: #2b382d;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+}
+
+.rs-hero-v2-eyebrow-line {
+    display: inline-block;
+    width: 28px;
+    height: 2px;
+    border-radius: 999px;
+    background: #1d5631;
+}
+
+.rs-hero-v2-title {
+    margin: 0 0 22px;
+    color: #1a221c !important;
+    font-size: clamp(2.6rem, 4.65vw, 4.2rem);
+    font-weight: 500;
+    line-height: 1.08;
+    letter-spacing: -0.025em;
+}
+
+.rs-hero-v2-line {
+    display: block;
+}
+
+.rs-hero-v2-highlight {
+    position: relative;
+    display: inline-block;
+    padding-bottom: 4px;
+}
+
+.rs-hero-v2-highlight em {
+    font-style: italic;
+    font-weight: 700;
+    color: #1d5a33;
+}
+
+.rs-hero-v2-swoosh {
+    position: absolute;
+    left: 2px;
+    right: -4px;
+    bottom: -2px;
+    width: calc(100% + 2px);
+    height: 12px;
+    pointer-events: none;
+}
+
+.rs-hero-v2-desc {
+    margin: 0 0 30px;
+    max-width: 420px;
+    color: #465349;
+    font-size: clamp(1rem, 1.18vw, 1.14rem);
+    font-weight: 400;
+    line-height: 1.65;
+}
+
+/* Neutralize legacy hover-shift rules inside the V2 hero */
+body.home .rs-hero-v2 h1:hover,
+body.home .rs-hero-v2 p:hover {
+    transform: none !important;
+    text-shadow: none !important;
+}
+
+body.home .rs-hero-v2 h1:hover {
+    color: #1a221c !important;
+}
+
+body.home .rs-hero-v2 p:hover {
+    color: #465349 !important;
+}
+
+/* Action Buttons */
+.rs-hero-v2-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px;
+}
+
+.rs-hero-v2-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    padding: 13px 24px;
+    border-radius: 999px;
+    font-size: 0.94rem;
+    font-weight: 600;
+    line-height: 1.2;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: transform 200ms ease, box-shadow 200ms ease, background-color 200ms ease, border-color 200ms ease;
+}
+
+.rs-hero-v2-btn-icon {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+}
+
+.rs-hero-v2-btn-arrow {
+    width: 17px;
+    height: 17px;
+    flex-shrink: 0;
+    transition: transform 200ms ease;
+}
+
+.rs-hero-v2-btn-primary {
+    background: #1d5631;
+    border: 1.5px solid #1d5631;
+    color: #ffffff !important;
+    box-shadow: 0 10px 24px rgba(29, 86, 49, 0.25);
+}
+
+.rs-hero-v2-btn-primary:hover {
+    background: #164426;
+    border-color: #164426;
+    color: #ffffff !important;
+    transform: translateY(-2px);
+    box-shadow: 0 14px 30px rgba(29, 86, 49, 0.34);
+}
+
+.rs-hero-v2-btn-primary:hover .rs-hero-v2-btn-arrow {
+    transform: translateX(3px);
+}
+
+.rs-hero-v2-btn-secondary {
+    background: rgba(255, 255, 255, 0.88);
+    border: 1.5px solid #2b3b2f;
+    color: #1a221c !important;
+    box-shadow: 0 6px 18px rgba(32, 48, 36, 0.06);
+}
+
+.rs-hero-v2-btn-secondary .rs-hero-v2-pin-icon {
+    color: #1d5631;
+}
+
+.rs-hero-v2-btn-secondary:hover {
+    background: #ffffff;
+    border-color: #1d5631;
+    color: #1d5631 !important;
+    transform: translateY(-2px);
+    box-shadow: 0 10px 22px rgba(29, 86, 49, 0.12);
+}
+
+/* --------------------------------------------------------------------------
+   4. Right Column: Organic Pebble Photo + Decorative Accents
+   -------------------------------------------------------------------------- */
+.rs-hero-v2-visual {
+    position: relative;
+    width: 100%;
+    max-width: 670px;
+    aspect-ratio: 640 / 460;
+    margin-left: auto;
+}
+
+.rs-hero-v2-clip-defs {
+    position: absolute;
+    width: 0;
+    height: 0;
+    overflow: hidden;
+}
+
+.rs-hero-v2-blob-frame {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    clip-path: url(#rsHeroBlobClip);
+    -webkit-clip-path: url(#rsHeroBlobClip);
+    background: #d8e2cc;
+    z-index: 2;
+    overflow: hidden;
+}
+
+.rs-hero-v2-photo {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 34%;
+    display: block;
+    transition: transform 600ms ease;
+}
+
+.rs-hero-v2-blob-frame:hover .rs-hero-v2-photo {
+    transform: scale(1.025);
+}
+
+.rs-human-sun-sheen {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+    background: radial-gradient(circle at 26% 12%, rgba(255, 244, 200, 0.26) 0%, rgba(255, 244, 200, 0) 52%);
+    animation: rsSunSheenPulse 6s ease-in-out infinite alternate;
+}
+
+@keyframes rsSunSheenPulse {
+    0% {
+        opacity: 0.5;
+    }
+
+    100% {
+        opacity: 0.95;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .rs-human-sun-sheen {
+        animation: none !important;
+    }
+}
+
+.rs-hero-v2-gold-arc {
+    position: absolute;
+    top: 4%;
+    left: 4%;
+    width: 52%;
+    height: 58%;
+    pointer-events: none;
+    z-index: 1;
+}
+
+.rs-hero-v2-lotus-badge {
+    position: absolute;
+    top: 21%;
+    left: 2%;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: #e2ecd0;
+    border: 1px solid rgba(255, 255, 255, 0.9);
+    box-shadow: 0 12px 26px rgba(34, 54, 38, 0.12);
+    display: grid;
+    place-items: center;
+    color: #2f5b38;
+    z-index: 4;
+}
+
+.rs-hero-v2-lotus-badge svg {
+    width: 32px;
+    height: 32px;
+}
+
+.rs-hero-v2-rim-accent {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    overflow: visible;
+    z-index: 1;
+}
+
+/* --------------------------------------------------------------------------
+   5. Bottom Floating 4-Stat Bar
+   -------------------------------------------------------------------------- */
+.rs-hero-v2-stats-wrap {
+    position: relative;
+    z-index: 4;
+    max-width: 1120px;
+    margin: 18px auto 0;
+    padding: 0 clamp(16px, 3vw, 32px);
+}
+
+.rs-hero-v2-stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-items: center;
+    background: rgba(255, 255, 255, 0.94);
+    border: 1px solid rgba(255, 255, 255, 0.98);
+    border-radius: 22px;
+    padding: 20px 12px;
+    box-shadow: 0 18px 46px rgba(30, 50, 35, 0.10), inset 0 1px 0 #ffffff;
+    -webkit-backdrop-filter: blur(18px);
+    backdrop-filter: blur(18px);
+}
+
+.rs-hero-v2-stat-item {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 6px 18px;
+    position: relative;
+}
+
+.rs-hero-v2-stat-item+.rs-hero-v2-stat-item::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 12%;
+    bottom: 12%;
+    width: 1px;
+    background: rgba(30, 50, 35, 0.10);
+}
+
+.rs-hero-v2-stat-icon {
+    width: 36px;
+    height: 36px;
+    display: grid;
+    place-items: center;
+    color: #5c7d48;
+    flex-shrink: 0;
+}
+
+.rs-hero-v2-stat-icon svg {
+    width: 32px;
+    height: 32px;
+}
+
+.rs-hero-v2-stat-text {
+    display: flex;
+    flex-direction: column;
+    text-align: left;
+}
+
+.rs-hero-v2-stat-text strong {
+    color: #161f18;
+    font-size: clamp(1.25rem, 1.8vw, 1.55rem);
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.015em;
+}
+
+.rs-hero-v2-stat-text span {
+    color: #465349;
+    font-size: 0.86rem;
+    font-weight: 500;
+    line-height: 1.3;
+    margin-top: 2px;
+}
+
+/* --------------------------------------------------------------------------
+   6. Responsive Breakpoints (Tablet & Mobile)
+   -------------------------------------------------------------------------- */
+@media (max-width: 992px) {
+    .rs-hero-v2 {
+        padding: 114px 0 36px;
+    }
+
+    .rs-hero-v2-inner {
+        grid-template-columns: 1fr;
+        gap: 28px;
+        text-align: left;
+    }
+
+    .rs-hero-v2-content {
+        max-width: 100%;
+    }
+
+    .rs-hero-v2-visual {
+        margin: 0 auto;
+        max-width: 560px;
+    }
+
+    .rs-hero-v2-stats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px 0;
+        padding: 16px 12px;
+    }
+
+    .rs-hero-v2-stat-item:nth-child(odd)::before {
+        display: none;
+    }
+}
+
+@media (max-width: 600px) {
+    .rs-hero-v2 {
+        padding: 108px 0 28px;
+    }
+
+    .rs-hero-v2-title {
+        font-size: clamp(2.15rem, 9vw, 2.75rem);
+        margin-bottom: 16px;
+    }
+
+    .rs-hero-v2-desc {
+        font-size: 0.98rem;
+        margin-bottom: 22px;
+    }
+
+    .rs-hero-v2-actions {
+        gap: 10px;
+    }
+
+    .rs-hero-v2-btn {
+        padding: 11px 18px;
+        font-size: 0.88rem;
+    }
+
+    .rs-hero-v2-lotus-badge {
+        width: 50px;
+        height: 50px;
+        top: 18%;
+        left: 1%;
+    }
+
+    .rs-hero-v2-lotus-badge svg {
+        width: 24px;
+        height: 24px;
+    }
+
+    .rs-hero-v2-stats {
+        border-radius: 18px;
+        padding: 14px 8px;
+    }
+
+    .rs-hero-v2-stat-item {
+        justify-content: flex-start;
+        padding: 6px 12px;
+        gap: 10px;
+    }
+
+    .rs-hero-v2-stat-icon {
+        width: 30px;
+        height: 30px;
+    }
+
+    .rs-hero-v2-stat-icon svg {
+        width: 26px;
+        height: 26px;
+    }
+
+    .rs-hero-v2-stat-text strong {
+        font-size: 1.15rem;
+    }
+
+    .rs-hero-v2-stat-text span {
+        font-size: 0.76rem;
+    }
+}
