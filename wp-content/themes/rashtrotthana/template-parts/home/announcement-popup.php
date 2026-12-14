@@ -250,10 +250,21 @@ a.rs-ann-poster-link {
     width: auto;
     height: auto;
     max-width: 100%;
-    max-height: min(76dvh, 600px);
+    max-height: min(68dvh, 520px);
     margin: 0 auto;
     object-fit: contain;
     display: block;
+}
+.rs-ann-poster-footer {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 18px;
+    background: #ffffff;
+    border-top: 1px solid rgba(29, 86, 49, 0.1);
+}
+.rs-ann-poster-footer .rs-ann-cta-btn {
+    margin-left: 0;
 }
 .rs-ann-body-col {
     display: flex;
@@ -288,7 +299,7 @@ a.rs-ann-poster-link {
     }
     .rs-ann-poster-link img {
         max-width: 92vw;
-        max-height: calc(100dvh - 92px);
+        max-height: calc(100dvh - 156px);
     }
     .rs-ann-body-col {
         padding-right: 16px;
@@ -496,8 +507,9 @@ function initAnnouncementPopup() {
     var activeIdx = 0;
     var slideInterval = null;
     var autoCloseTimer = null;
-    var STAY_MS = 10000;
-    var SLIDE_MS = 5000;
+    var PER_ANNOUNCEMENT_MS = 5000;
+    var SLIDE_MS = PER_ANNOUNCEMENT_MS;
+    var STAY_MS = visibleAnnouncements.length * PER_ANNOUNCEMENT_MS;
 
     var slidesHtml = '';
     var dotsHtml = '';
@@ -509,8 +521,12 @@ function initAnnouncementPopup() {
             var posterInner = item.cta_link
                 ? '<a class="rs-ann-poster-link" href="' + esc(item.cta_link) + '" target="_blank" rel="noopener noreferrer" aria-label="' + esc(item.title) + '">' + imgTag + '</a>'
                 : '<div class="rs-ann-poster-link">' + imgTag + '</div>';
+            var posterFooter = item.cta_link
+                ? '<div class="rs-ann-poster-footer"><a class="rs-ann-cta-btn rs-ann-poster-cta" href="' + esc(item.cta_link) + '" target="_blank" rel="noopener noreferrer">Register Now &rarr;</a></div>'
+                : '';
             slidesHtml += '<article class="rs-ann-slide has-poster' + (idx === 0 ? ' is-active' : '') + '" data-ann-idx="' + idx + '">'
                 + posterInner
+                + posterFooter
                 + '</article>';
         } else {
             var metaHtml = '';
@@ -671,38 +687,28 @@ function initAnnouncementPopup() {
     });
 
     function scheduleOpenWhenReady() {
-        var OPEN_DELAY_MS = 6000;
-        var navElapsed = (typeof performance !== 'undefined' && typeof performance.now === 'function') ? performance.now() : 0;
-        var waitMs = Math.max(800, OPEN_DELAY_MS - navElapsed);
-
-        setTimeout(function () {
+        if (!document.documentElement.classList.contains('rs-greeting-active')) {
+            openPopup();
+            return;
+        }
+        var fallbackTimer = null;
+        var obs = new MutationObserver(function () {
             if (!document.documentElement.classList.contains('rs-greeting-active')) {
-                openPopup();
-                return;
-            }
-            var fallbackTimer = null;
-            var obs = new MutationObserver(function () {
-                if (!document.documentElement.classList.contains('rs-greeting-active')) {
-                    obs.disconnect();
-                    if (fallbackTimer) clearTimeout(fallbackTimer);
-                    setTimeout(openPopup, 300);
-                }
-            });
-            obs.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
-            fallbackTimer = setTimeout(function () {
                 obs.disconnect();
-                document.documentElement.classList.remove('rs-greeting-active');
+                if (fallbackTimer) clearTimeout(fallbackTimer);
                 openPopup();
-            }, 3500);
-        }, waitMs);
+            }
+        });
+        obs.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] });
+        fallbackTimer = setTimeout(function () {
+            obs.disconnect();
+            document.documentElement.classList.remove('rs-greeting-active');
+            openPopup();
+        }, 3500);
     }
 
     scheduleOpenWhenReady();
 }
-if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initAnnouncementPopup);
-} else {
-    initAnnouncementPopup();
-}
+initAnnouncementPopup();
 })();
 </script>
